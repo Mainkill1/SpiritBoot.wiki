@@ -194,9 +194,11 @@ Source: [ntoskrnl/xb/mm/api.c](https://github.com/mborgerson/roswell/blob/1569e2
 ULONG_PTR NTAPI NxMmGetPhysicalAddress(IN PVOID Va);
 ```
 
-Returns a 32-bit physical address. KSEG0 RAM translates by masking; WC/MMIO windows translate identically; other VAs use the NT page-table walker. This does not lock a movable page or validate the lifetime of a DMA mapping.
+**Release baseline:** returns a 32-bit address. For `0x80000000 <= Va < 0x84000000`, the adapter returns `Va & 0x03ffffff` without consulting page tables. For `0xf0000000 <= Va < 0xffc00000`, it returns the input address unchanged under the existing WC/device API contract. Other addresses use the maintained page-table walker; the enabled `NXK_MM_VM` implementation in `ntoskrnl/xb/mm/fault.c` handles 4 MiB large pages and 4 KiB mappings and returns zero when absent. This does not pin a movable page or establish DMA mapping lifetime. Source: [released kernel implementation](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/patches/roswell/0001-clean-room-kernel.patch), with later overlays in the ledger below.
 
-Source: [ntoskrnl/xb/mm/iospace.c](https://github.com/mborgerson/roswell/blob/1569e2e89fb47cc72b9c704a8884f98200432bd4/ntoskrnl/xb/mm/iospace.c).
+**Source-confirmed defect, draft repair:** [issue #90](https://github.com/Mainkill1/SpiritBoot/issues/90) records that the WB identity paint stops at `MmSystemPteSpaceStart`, while the release adapter masks the entire nominal WB window. Its upper portion can map another frame or be unmapped, producing an incorrect or fabricated physical address. Draft [PR #91](https://github.com/Mainkill1/SpiritBoot/pull/91), specifically [patch 0042 at `d0d497ca`](https://github.com/Mainkill1/SpiritBoot/blob/d0d497ca8b92fcf5a55862710bddc2ac7f9061f1/patches/roswell/0042-live-physical-address.patch), removes that WB shortcut and uses live PDE/PTE translation. It preserves the WC/device API return contract; the WC page-table alias still maps low RAM, so the unchanged high API address must not be mistaken for the underlying PTE frame.
+
+The candidate includes an eleven-case host fixture extracting both production bodies. The original ten cases failed six with the prior adapter and passed ten after repair; the candidate also passes the added invalid-PDE case. These are synthetic source-path checks. **PR #91 remains draft, native title qualification is pending, and patch 0042 is not part of this page's released main baseline.** See [[Boot-Memory-and-Lifecycle]] for mapping and lifetime constraints.
 
 ### MmIsAddressValid
 

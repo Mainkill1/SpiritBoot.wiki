@@ -26,6 +26,16 @@ These are loader layout constants, not freely allocatable title ranges. The fixe
 
 Do not bypass these checks merely because a common 64 MiB test passes. Test high frames, aliasing, read-only/non-direct mappings and build-specific reserved regions.
 
+## WB physical-address translation: release defect and draft repair
+
+The released `NxMmGetPhysicalAddress()` masks every address in the nominal `0x80000000–0x84000000` WB range. However, `NxkMmEnsureXboxWindows()` stops the identity paint at `MmSystemPteSpaceStart` (rounded down to a 4 MiB boundary). The upper range can contain live System PTE mappings to other frames, or unmapped holes. Masking such a virtual address can therefore supply the wrong physical address or invent one for an absent mapping. This is the source-confirmed defect recorded in [issue #90](https://github.com/Mainkill1/SpiritBoot/issues/90), independent of FATX directory-slot handling.
+
+Draft [PR #91](https://github.com/Mainkill1/SpiritBoot/pull/91) adds [patch 0042 at exact product head `d0d497ca8b92fcf5a55862710bddc2ac7f9061f1`](https://github.com/Mainkill1/SpiritBoot/blob/d0d497ca8b92fcf5a55862710bddc2ac7f9061f1/patches/roswell/0042-live-physical-address.patch). The candidate removes the WB mask shortcut and delegates to the existing maintained `MmGetPhysicalAddress()` walker. In the enabled `NXK_MM_VM` build, that is `ntoskrnl/xb/mm/fault.c`: it reads live PDE/PTE values, preserves offsets for 4 MiB and 4 KiB mappings, and returns zero for absent mappings. Translation adds no ownership reference or pin; callers still need the DMA and operation-lifetime guarantees described below.
+
+The separate `0xf0000000–0xffc00000` WC/device **API return contract is unchanged**. The adapter returns the high input address. Device MMIO is identity mapped, while the WC aperture's actual PTE/PDE mapping aliases low RAM; these are distinct from what the exported API returns. The repair does not change allocation policy or introduce a translation cache.
+
+The public candidate fixture extracts the production adapter and enabled walker bodies, supplies independent page tables, and covers eleven cases: identity and nonidentity large pages, remapped small pages and offsets, changed and removed mappings, absent mappings and invalid PDEs, relocated kernel image, system aperture and unchanged WC API behavior. The initial ten-case baseline comparison failed six cases before repair and passed all ten after; the added invalid-PDE case also passes. **This is host source-path validation, not native title qualification. PR #91 remains draft and native validation is pending. Patch 0042 is not included in the released `27149596` baseline documented above.**
+
 ## Contiguous allocation and relocation
 
 An allocator's capacity counter must refer to the same domain as the candidate window. Generic free pages and low pin-only pages are not interchangeable. Subtracting all free pages in a window from a generic-only free counter can underflow or admit an impossible relocation.
