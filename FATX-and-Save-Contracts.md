@@ -1,6 +1,6 @@
 # FATX directories, files, saves, and failure propagation
 
-Source baseline: SpiritBoot [main `27149596`](https://github.com/Mainkill1/SpiritBoot/tree/271495969fecc933ef3c3ff4ad0892f5e99bca2d), reconstructed from [Roswell `1569e2e8`](https://github.com/mborgerson/roswell/tree/1569e2e89fb47cc72b9c704a8884f98200432bd4) with the [ordered patches](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/sources/firmware-lock.json). The zero-slot repair discussed below is **draft [PR #88](https://github.com/Mainkill1/SpiritBoot/pull/88), not part of this release baseline**.
+Original source baseline: SpiritBoot [main `27149596`](https://github.com/Mainkill1/SpiritBoot/tree/271495969fecc933ef3c3ff4ad0892f5e99bca2d), reconstructed from [Roswell `1569e2e8`](https://github.com/mborgerson/roswell/tree/1569e2e89fb47cc72b9c704a8884f98200432bd4) with the [ordered patches](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/sources/firmware-lock.json). The zero-slot repair discussed below **merged in [PR #88](https://github.com/Mainkill1/SpiritBoot/pull/88) at `11b35b93`** and is present in [patch 0041](https://github.com/Mainkill1/SpiritBoot/blob/11b35b93d258b77db6d5f35fc66cfe61582b7aa8/patches/roswell/0041-fatx-zero-dir-slots.patch). It was absent from the older `27149596` baseline. All twelve refreshed-head CI checks passed; five production-body slot cases pass. Bounded native directory creation/menu qualification is complete, while [issue #87](https://github.com/Mainkill1/SpiritBoot/issues/87) remains open for loading and usable-save/reopen qualification.
 
 ## The complete operation matters
 
@@ -24,7 +24,7 @@ Public call behavior is in [[Runtime-Calls]]. Cache ownership and completion are
 
 FATX directory entries are 64 bytes. Filename length and attributes determine whether an entry is a live file/directory, reusable, or an end marker. Do not apply FAT12/16/32 short-name or long-file-name entry rules to FATX by analogy.
 
-| Filename-length byte | Current release predicate | Candidate #88 / intended handling | Important distinction |
+| Filename-length byte | Older `27149596` predicate | Merged #88 handling | Important distinction |
 |---|---|---|---|
 | `0xe5` | Deleted/reusable | Unchanged | A later entry can remain live |
 | `0xff` | End marker | Unchanged | Existing scan terminates here |
@@ -55,7 +55,7 @@ These are **not all disk-capacity exhaustion**. Callers that translate any false
 
 ### Forza observation and candidate scope
 
-The release scan passed two valid entries plus zero-filled unused slots, then failed on the next cache block. Source tracing observed cache initialization succeeding, followed by the false-return path; it did not reach the allocation-return probe. This is evidence of the scan/pin failure route, not proof that the allocator ran out of clusters. A non-null `Context` in that trace is not proof of a live reference or of use after free: the scan unpins the prior BCB and then passes the output slot to `CcPinRead()`, which replaces it on success; a raised failure exits through the exception handler before entry data is used.
+The older `27149596` scan passed two valid entries plus zero-filled unused slots, then failed on the next cache block. Source tracing observed cache initialization succeeding, followed by the false-return path; it did not reach the allocation-return probe. This is evidence of the scan/pin failure route, not proof that the allocator ran out of clusters. A non-null `Context` in that trace is not proof of a live reference or of use after free: the scan unpins the prior BCB and then passes the output slot to `CcPinRead()`, which replaces it on success; a raised failure exits through the exception handler before entry data is used.
 
 #88 reuses the earlier unused slot. Its focused fixture covers zero tails, a zero hole before a later valid entry, `0xff` tails, deleted entries, and a genuinely full directory with failed growth. Avoiding that unnecessary scan is a bounded fix. It does not establish that every second-block I/O failure or every Boolean-to-status translation is correct.
 
@@ -117,7 +117,7 @@ A previously used HDD must remain part of compatibility coverage; passing only a
 - Preserve specific cache/pin errors rather than masking all directory-space failures as disk full.
 - Qualify failed and short write-back completion in explicit flush/last-close paths.
 - Establish outstanding-BCB versus final cache-map teardown ownership.
-- Qualify zero-slot candidate on native create/save/reopen and both supported memory layouts.
+- Complete usable-save/reopen and loading qualification under issue #87; merged slot reuse and bounded directory creation do not establish these outcomes.
 - Keep clean-room observations separate from inferred commercial implementation details.
 
 See [[Clean-Room-and-Validation]] for evidence levels and [[Home]] for the complete call reference.

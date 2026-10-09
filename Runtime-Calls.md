@@ -114,6 +114,8 @@ Page-rounds size, clamps the high physical address below the 64 MiB title window
 
 Source: [ntoskrnl/xb/mm/contig.c](https://github.com/mborgerson/roswell/blob/1569e2e89fb47cc72b9c704a8884f98200432bd4/ntoskrnl/xb/mm/contig.c).
 
+**Merged update after this page's original baseline:** [PR #93](https://github.com/Mainkill1/SpiritBoot/pull/93) independently merged [patch 0043](https://github.com/Mainkill1/SpiritBoot/blob/5f581fe6decf3bbacf273db5b67268723ec73fea/patches/roswell/0043-contig-retry-slot.patch). After releasing `NxContigLock` for empty-bucket reclaim, the contiguous allocator now selects a fresh tracking slot before taking a retry run. Another allocation can occupy the old slot while the lock is released; reusing it would overwrite that allocation's ownership record. Failed slot acquisition returns NULL before taking a run. The production-body fixture has seven passing cases, including competing allocation, table growth and failed growth. This bookkeeping fix changes neither the physical allocation window nor the translation API, and does not establish a native title failure cause.
+
 ### MmAllocateSystemMemory
 
 **ABI:** ordinal 167; stdcall; 8 decorated argument bytes. **Binding:** mapped function; `MmAllocateSystemMemory`.
