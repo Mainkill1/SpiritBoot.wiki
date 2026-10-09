@@ -106,6 +106,8 @@ A successful save needs more than a successful create call or a displayed progre
 - Reopen returns the expected bytes.
 - A fresh process or ordinary load can use the save.
 
+**Do not terminate the emulator while a title is still creating or signing its save.** Directory entries and several completed files do not establish completion of the entire title transaction. A missing signature file may reflect an interrupted save. Wait for a defined title-level completion state, then close normally and validate by ordinary reopen. Fixed-duration menu input diagnostics and performance benchmarks have different completion contracts.
+
 An emulator snapshot is not interchangeable with an ordinary game save. It restores process/device/memory state and can preserve stale input or pending operations. Warm reset and new-process boot are also different paths. Keep HDD, ROM memory layout, emulator memory setting, reset method and input route explicit during qualification.
 
 A previously used HDD must remain part of compatibility coverage; passing only a fresh filesystem is insufficient. Preserve the original user image and test copies. Parser failure is not a corruption finding until its geometry, FAT width, terminal values and directory conventions are validated.
