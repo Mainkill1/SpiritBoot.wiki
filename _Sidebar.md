@@ -27,3 +27,5 @@
 - [[Memory-Additional-Table-Lifetimes]]
 - [[Memory-Allocation-Object-Ledger]]
 - [[Memory-Interrupt-Vector-Lifetimes]]
+
+- [[Memory-Reference-Table-and-Function-Ownership]]

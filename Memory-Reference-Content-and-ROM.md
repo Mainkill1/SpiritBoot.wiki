@@ -177,3 +177,7 @@ For implementation decisions, exact data type is not enough: a candidate also ne
 - Investigator-only audit code and reference contents remain under `private/`.
 
 Checks: exclusive bucket total and every CSV row reconcile to the previous 56,166-byte set; format record bounds reconcile to the 1,517-byte export envelope; the unchanged full region reconciles to 153,136 bytes; both local access windows are disjoint and inside the old unknown set; the 56,166-byte endpoint comparison has zero differences or missing backing; section gaps sum to 460; both old traces were checked against all four known lower aliases. No new performance or compatibility result is claimed.
+
+## Follow-up on table consumers and byte ownership
+
+[[Memory-Reference-Table-and-Function-Ownership]] records six local access windows totaling 152 bytes, a disjoint public/anonymous walk-byte partition, and containing-block trace observations missed by exact-PC matching. Six window bytes overlap prior inferred decodes, so neither code-only classification nor exact table size is promoted from these observations. The 56,153-byte semantic remainder and 180 KiB physical image remain unchanged. No runtime ROM execution or safe-unused function is newly established.
