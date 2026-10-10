@@ -15,6 +15,7 @@
 ### BIOS sizes and layouts
 
 - [[Complex-BIOS-Size-and-Layout]]
+- [[X3-BIOS-Size-and-Layout]]
 - [[SpiritBoot-BIOS-Size-and-Layout]]
 
 ### Resident memory research
