@@ -296,3 +296,25 @@ Remaining ROM-profile owners:
 | **Total** |**976 KiB**|
 
 Within the pool window,31 bucket pages /124 KiB contain no live objects. This is retention, not proof of a leak or permission to discard cache reserves. The page census is a mechanism measurement; it makes no FPS, audio or full game compatibility claim. PR118 remains draft and historical PGR2 failure#120 remains unresolved.
+
+## Directly measured ROM and pool integration
+
+[PR #135](https://github.com/Mainkill1/SpiritBoot/pull/135) reuses wholly empty slab backing when another size class needs a refill. Headers, public capacities, class sizes and live objects are preserved. It does not use #131's idle trim.
+
+| Same final allocation/lifetime checkpoint | Unavailable physical RAM | Gap from retained Complex |
+|---|---:|---:|
+| Retained Complex reference |632 KiB|—|
+| Current main, RAM kernel |1328 KiB|696 KiB|
+| Refreshed ROM kernel (#118) |976 KiB|344 KiB|
+| Independent pool reuse, RAM kernel (#135) |1264 KiB|632 KiB|
+| Directly built ROM + pool integration |912 KiB|280 KiB|
+
+All sides use the same final checkpoint; do not combine these with the older initial572 KiB gap. Integration tree`ee941fca1df6216d3e4080623b067f90d7c1d409` completes576 allocations and40 thread lifetimes, with zero unattributed pages. The combined **416 KiB** recovery was directly measured. ROM size512 KiB is within the approved1 MiB allowance. Parity is **not met**; neither PR is declared title-qualified.
+
+The2,093-event production allocation/free replay retains86 pool pages with existing classes,70 with empty-slab reuse. Uniform finer classes instead model117 or125 pages without reuse. These modeled alternatives are not implemented firmware: better nominal sizes can still produce worse physical packing.
+
+### Live stack owners
+
+The paused owned thread list, using offsets compiled from exact production source, identifies four executive workers (48 KiB), one filesystem overflow worker (12 KiB), one ATA worker (12 KiB), the title thread (64 KiB), and initial idle stack (12 KiB). Their37 committed pages match the public stack count. The idle stack is already charged in resident image/BSS ownership; do not add it again. A terminated Phase1 thread has no mapped stack pages.
+
+Xbox already omits the balance-manager thread and already has one filesystem overflow queue. The hypercritical worker serves thread teardown through a direct `KiInsertQueue`, bypassing `ExQueueWorkItem`. Counting only that public queueing function would incorrectly label the reaper unused. [Issue #143](https://github.com/Mainkill1/SpiritBoot/issues/143) tracks the measured ownership and one-worker investigation. No worker is removed solely for being idle.
