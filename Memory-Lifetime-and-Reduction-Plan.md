@@ -38,9 +38,9 @@ The owned boot seal changes seven driver objects before initialization memory is
 
 This does not clear every copy. Class drivers retain private initialization callbacks and a private dispatch table containing ClassDispatchPnp. Device extensions refer to that table. ATAPI copies the channel interface's prepare/start/reset/IRQ/DMA callbacks. IDE retains its periodic timer operation and completion DPC. Storage retry, notification, worker and IRP completion callbacks remain published.
 
-The ten explicitly forced-resident storage roots total 17,887 emitted bytes in merged tree `1277f2b7...`. That total excludes shared callees, is not a complete current-page deletion candidate, and establishes no reclaimable RAM. Generic PnP worker source is excluded from the Xbox build; it must not be charged merely because it exists in the repository.
+The ten explicitly forced-resident storage roots total 17,887 gross compiler input-section extent bytes (potentially including padding) in merged tree `1277f2b7...`. That total excludes shared callees, is not a complete current-page deletion candidate, and establishes no reclaimable RAM. Generic PnP worker source is excluded from the Xbox build; it must not be charged merely because it exists in the repository.
 
-Owned references: `ntoskrnl/io/iomgr/driver.c` boot seal; `ntoskrnl/ex/init.c` discard ordering; `drivers/storage/class/classpnp/{class.c,dispatch.c}` private copies; `drivers/storage/ide/atapi/{fdo.c,atapi.c,portstate.c}` interface/DPC ownership; `ntoskrnl/xb/ide.c` timer and completion; `tools/init-force-resident.list` retained roots. The complete line-level source audit stays in the lab evidence, not product main.
+Owned references: `ntoskrnl/io/iomgr/driver.c` boot seal; `ntoskrnl/ex/init.c` discard ordering; `drivers/storage/class/classpnp/{class.c,dispatch.c}` private copies; `drivers/storage/ide/atapi/{fdo.c,atapi.c,portstate.c}` interface/DPC ownership; `ntoskrnl/xb/ide.c` timer and completion; `tools/init-force-resident.list` retained roots. The line-level audit inspected candidate tree `17710a83`; all ten listed core storage/placement files were checked byte-identical to merged tree `1277f2b7`. Size data were freshly remeasured on that merged tree. The complete source audit and identity check stay in the lab evidence, not product main.
 
 ## Keep, already discard, investigate
 
