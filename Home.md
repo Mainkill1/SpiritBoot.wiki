@@ -40,3 +40,7 @@ The original detailed reference baseline is [SpiritBoot main `271495969fecc933ef
 - **Ordinary save/load, emulator snapshot restore, warm reset and fresh boot are separate paths.** Passing one does not qualify all four.
 
 Public documentation contains source references and behavioral conclusions. Proprietary ROMs, game images, user HDDs, EEPROMs, process memory and raw private traces remain outside the wiki and product tree.
+
+- [[Memory-Additional-Table-Lifetimes]]
+- [[Memory-Allocation-Object-Ledger]]
+- [[Memory-Interrupt-Vector-Lifetimes]]

@@ -23,3 +23,7 @@
 - [[Memory-Reference-Deep-Census]]
 - [[Memory-Reference-Entry-Walk-Ledger]]
 - [[Memory-Reference-Unclassified-Ranges]]
+
+- [[Memory-Additional-Table-Lifetimes]]
+- [[Memory-Allocation-Object-Ledger]]
+- [[Memory-Interrupt-Vector-Lifetimes]]

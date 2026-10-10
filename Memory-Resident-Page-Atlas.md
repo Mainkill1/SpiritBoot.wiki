@@ -2,11 +2,11 @@
 
 ## Exact build and accounting
 
-This extension describes merged SpiritBoot main `d4350b60`, reconstructed tree `1277f2b7bf45a0992ef56d45d55815396d46ac8d`, release64. It uses the same shipped image as [[Memory-Function-and-Table-Ledger]]. It adds fourteen compiler-proved global sizes and four compiler-proved runtime structure sizes. No firmware or benchmark procedure was changed.
+This extension describes merged SpiritBoot main `d4350b60`, reconstructed tree `1277f2b7bf45a0992ef56d45d55815396d46ac8d`, release64. It uses the same shipped image as [[Memory-Function-and-Table-Ledger]]. It includes twenty-five additional compiler-proved global sizes and eight runtime structure-body proofs across two passes; see [[Memory-Additional-Table-Lifetimes]] for the second pass. No firmware or benchmark procedure was changed.
 
 **102 image pages / 417,792 bytes / 408 KiB** comprise one 4,096-byte header page and 101 section pages. Resident section content is **403,256 bytes**; section-end backing outside content is **10,440 bytes**. This is the image only. PFN arrays, dynamically allocated caches, stacks and pool objects outside the image have separate owners.
 
-Of resident content, **364,007 bytes** now have proved compiler-extent or sizeof owners and **39,249 bytes** remain assembly/data/alignment of unresolved object boundaries. These totals are disjoint. Each row below identifies its full 4 KiB image page, owners and remaining bytes. Physical addresses were additionally verified through the live page tables of the paused, completed frozen public guest. This is one matched checkpoint, not every game or reset state. See [[Memory-Runtime-Physical-Owners]].
+Of resident content, **367,003 bytes** now have proved compiler-extent or sizeof owners and **36,253 bytes** remain assembly/data/alignment of unresolved object boundaries. These totals are disjoint. Each row below identifies its full 4 KiB image page, owners and remaining bytes. Physical addresses were additionally verified through the live page tables of the paused, completed frozen public guest. This is one matched checkpoint, not every game or reset state. See [[Memory-Runtime-Physical-Owners]].
 
 Whole-section packing can recover little by itself: retaining the separate header page, a permission-agnostic packing of 403,256 section bytes requires at least 99 section pages plus the header, versus 102 actual pages. That idealized upper bound is **8 KiB**. Combining header bytes with section contents and changing the layout can make a different bound; neither calculation proves a deployable change. The 228 KiB image gap cannot be solved by removing section-tail padding alone.
 
@@ -35,7 +35,7 @@ Sizes below are actual `sizeof` constants compiled in copies of their unchanged 
 | `NXC_BCB` | 32 | Structure type body; not an additional allocation | Individually pooled pin handle; up to eight released handles retained. Pool capacity/header/page costs are additional and overlap pool accounting. |
 | `PRIVATE_CACHE_MAP` | 88 | Structure type body; not an additional allocation | Per-file private cache state; one instance embedded in NXC_MAP. |
 
-Together with the earlier 34 global/table proofs, this gives **48 exact global/table sizes plus four exact runtime structure sizes**. These are overlapping levels of description where a structure is embedded or an array contains its instances; their sizes must not all be summed as firmware RAM.
+Together with the earlier 34 global/table proofs and eleven globals in [[Memory-Additional-Table-Lifetimes]], this gives **59 exact global/table sizes plus eight exact runtime structure-body sizes**. These are overlapping levels of description where a structure is embedded or an array contains its instances; their sizes must not all be summed as firmware RAM.
 
 ## Resident proved bytes by owned source attribution
 
@@ -45,21 +45,21 @@ This groups disjoint named bytes by a unique compiled definition candidate or th
 | --- | ---: |
 | `drivers/filesystems/vfatfs` | 44,401 |
 | `ntoskrnl/ke` | 36,867 |
-| `ntoskrnl/io/iomgr` | 32,547 |
+| `ntoskrnl/io/iomgr` | 32,563 |
 | `drivers/storage/ide` | 31,568 |
 | `Unresolved or multiple source definitions` | 30,129 |
 | `ntoskrnl/xb/mm` | 29,456 |
 | `ntoskrnl/ob` | 21,563 |
+| `ntoskrnl/xb/xbe.c` | 16,887 |
 | `ntoskrnl/xb/kistacks.c` | 16,384 |
-| `ntoskrnl/xb/xbe.c` | 16,375 |
 | `drivers/storage/class` | 15,359 |
 | `ntoskrnl/ex` | 12,784 |
+| `hal/halx86` | 12,034 |
 | `sdk/lib/rtl` | 11,620 |
-| `hal/halx86` | 11,138 |
 | `drivers/filesystems/xdvdfs` | 6,895 |
 | `Generated tables` | 6,422 |
+| `ntoskrnl/xb/crypto.c` | 6,149 |
 | `ntoskrnl/ps` | 5,965 |
-| `ntoskrnl/xb/crypto.c` | 5,637 |
 | `ntoskrnl/xb/interrupt.c` | 4,796 |
 | `drivers/storage/partmgr` | 4,590 |
 | `ntoskrnl/mm` | 3,216 |
@@ -67,8 +67,8 @@ This groups disjoint named bytes by a unique compiled definition candidate or th
 | `sdk/lib/crt` | 1,960 |
 | `ntoskrnl/fsrtl` | 1,770 |
 | `ntoskrnl/xb/devtree.c` | 1,502 |
+| `ntoskrnl/xb/eeprom.c` | 1,426 |
 | `ntoskrnl/xb/obcreate.c` | 1,412 |
-| `ntoskrnl/xb/eeprom.c` | 1,170 |
 | `ntoskrnl/fstub` | 1,119 |
 | `ntoskrnl/rtl` | 865 |
 | `sdk/lib/cryptlib` | 665 |
@@ -77,19 +77,21 @@ This groups disjoint named bytes by a unique compiled definition candidate or th
 | `drivers/bus` | 591 |
 | `ntoskrnl/xb/refurb.c` | 466 |
 | `ntoskrnl/xb/rwlock.c` | 411 |
+| `ntoskrnl/xb/titlekeys.c` | 336 |
+| `ntoskrnl/xb/sizeddata.c` | 284 |
+| `ntoskrnl/xb/ide.c` | 264 |
 | `ntoskrnl/xb/rtlprintf.c` | 168 |
 | `ntoskrnl/xb/exflist.c` | 153 |
 | `ntoskrnl/xb/pci.c` | 87 |
 | `ntoskrnl/xb/psstats.c` | 81 |
 | `ntoskrnl/xb/procobj.c` | 80 |
-| `ntoskrnl/xb/titlekeys.c` | 80 |
 | `ntoskrnl/xb/kd-release-stubs.c` | 53 |
 | `ntoskrnl/xb/pnpstubs.c` | 39 |
 | `ntoskrnl/xb/rtlassert.c` | 24 |
 | `ntoskrnl/xb/rtlbyteswap.c` | 10 |
 | `ntoskrnl/xb/devnode.c` | 5 |
-| **Proved subtotal** | **364,007** |
-| Unattributed resident content | 39,249 |
+| **Proved subtotal** | **367,003** |
+| Unattributed resident content | 36,253 |
 | **Resident section content** | **403,256** |
 
 ## Every resident section page
@@ -179,12 +181,12 @@ Owner amounts are intersections of proved extents with this page, not a claim th
 | `0x8404f000` | `0x344f000` | `.text` | `_vfatGetFCBForFile` 1752; `_vfatFindDirSpace` 1235; `_vfatFCBInitializeCacheFromVolume` 413; `_vfatInitFCBFromDirEntry` 76; `_vfatGrabFCBFromTable` 197; `_vfatDelFCBFromTable` 147; `_vfatDestroyFCB` 133; `_vfatDestroyCCB` 56; `_vfatDirEntryGetFirstCluster` 41; `_vfatFCBIsRoot` 30 | 16 | 0 |
 | `0x84050000` | `0x3450000` | `.text` | `_wstreamout` 1060; `_vfatRenameEntry` 585; `_vfatNewFCB` 452; `_vfatOpenRootFCB` 377; `_vfatInitFCBFromDirEntry` 289; `_vfatUpdateFCB` 306; `_vfatPrepareTargetForRename.isra.0` 243; `_vfatMakeFullName` 231; `_vfatMakeFCBFromDirEntry` 171; `_vfatReleaseFCB` 131; `_vfatSplitPathName` 78; `_wctomb` 77; `_vfatNameHash` 76 | 20 | 0 |
 | `0x84051000` | `0x3451000` | `.text` | `_wstreamout` 980; `_xHalTranslateBusAddress@24` 36; `_xbv_malloc.lto_priv.0` 33; `_xHalInitPowerManagement@8` 8; `_xHalEndMirroring@4` 8; `_xHalMirrorPhysicalMemory@16` 8; `_xHalQueryBusSlots@16` 8; `_xHalSetSystemInformation@12` 8; `_xHalQuerySystemInformation@16` 8; `_xHalRegisterBusHandler@32` 8; `_xHalAllocateMapRegisters@16` 8; `_xKdSetupPciDeviceForDebugging@8` 8; `_xKdReleasePciDeviceForDebugging@4` 8; `_xHalGetInterruptTranslator@28` 8; `_xHalVectorToIDTEntry@4` 7; `_xHalInitPnpDriver@0` 6; `_xHalStartMirroring@0` 6; `_xKdGetAcpiTablePhase@8` 5; `_xHalLocateHiberRanges@4` 3; `_xHalSetWakeEnable@4` 3; `@xHalHandlerForBus@8` 3; `_xHalSetWakeAlarm@12` 3; `_xKdUnmapVirtualAddress@12` 3; `_xHalHaltSystem@0` 2; `_xHalEndOfBoot@0` 1; `@xHalReferenceHandler@4` 1 | 24 | 2,892 |
-| `0x84052000` | `0x3452000` | `.data` | `HalDispatchTable` 96; `HalPrivateDispatchTable` 80 | 1,888 | 2,032 |
-| `0x84053000` | `0x3453000` | `.rdata` | `_VidpFontData` 1248; `_NxkrnlNlsCase` 992 | 1,856 | 0 |
+| `0x84052000` | `0x3452000` | `.data` | `HalDispatchTable` 96; `HalPrivateDispatchTable` 80; `HalpSpecialDismissTable` 64 | 1,824 | 2,032 |
+| `0x84053000` | `0x3453000` | `.rdata` | `_VidpFontData` 1248; `_NxkrnlNlsCase` 992; `IopFileMapping` 16 | 1,840 | 0 |
 | `0x84054000` | `0x3454000` | `.rdata` | `_NxkrnlNlsCase` 3878 | 218 | 0 |
-| `0x84055000` | `0x3455000` | `.rdata` | `_table_c0020001` 128; `_table_c0030001` 48; `_table_c0030059` 36; `_table_c00a0001` 216; `_table_c0130001` 88; `_table_c0150001` 156 | 3,424 | 0 |
+| `0x84055000` | `0x3455000` | `.rdata` | `_table_c0020001` 128; `_table_c0030001` 48; `_table_c0030059` 36; `_table_c00a0001` 216; `_table_c0130001` 88; `_table_c0150001` 156; `DesSBox` 512 | 2,912 | 0 |
 | `0x84056000` | `0x3456000` | `.rdata` | `_table_40000370` 4; `_table_40020056` 4; `_table_400200af` 4; `_table_80000001` 156; `_table_80000288` 8; `_table_80090300` 288; `_table_80092010` 16; `_table_80096004` 4; `_table_80130001` 20; `_table_c0000001` 1644; `_table_c0000202` 1584; `_table_c0020001` 268 | 96 | 0 |
-| `0x84057000` | `0x3457000` | `.rdata` | `_table_00000102` 128; `_table_40000002` 144; `_error_table` 240 | 3,584 | 0 |
+| `0x84057000` | `0x3457000` | `.rdata` | `_table_00000102` 128; `_table_40000002` 144; `_error_table` 240; `HalpSpecialDismissLevelTable` 64 | 3,520 | 0 |
 | `0x84058000` | `0x3458000` | `.rdata` | `_NxkExportDirectory` 1552 | 2,544 | 0 |
 | `0x84059000` | `0x3459000` | `.rdata` | No compiler extent/sizeof owner established | 1,288 | 2,808 |
 | `0x8405a000` | `0x345a000` | `.bss` | `_KiDoubleFaultStackData` 4096 | 0 | 0 |
@@ -192,12 +194,12 @@ Owner amounts are intersections of proved extents with this page, not a claim th
 | `0x8405c000` | `0x345c000` | `.bss` | `_P0BootStackData` 4096 | 0 | 0 |
 | `0x8405d000` | `0x345d000` | `.bss` | `_P0BootStackData` 4096 | 0 | 0 |
 | `0x8405e000` | `0x345e000` | `.bss` | `_NxContigInitial.lto_priv.0` 1024; `_PmRestored.lto_priv.0` 2048; `XeRunningTitlePathA` 520; `KiProcessorBlock` 128 | 376 | 0 |
-| `0x8405f000` | `0x345f000` | `.bss` | `_NxcBlocks.lto_priv.0` 1360; `NxcMutex` 32; `NxcLruList` 8; `NxcMapList` 8 | 2,688 | 0 |
-| `0x84060000` | `0x3460000` | `.bss` | `_NxpPageState.lto_priv.0` 1344; `_NxpClassMap.lto_priv.0` 257; `KeTickCount` 12 | 2,483 | 0 |
+| `0x8405f000` | `0x345f000` | `.bss` | `_NxcBlocks.lto_priv.0` 1360; `NxcMutex` 32; `NxcLruList` 8; `NxcMapList` 8; `HalpIDTUsageFlags` 256; `HalpIDTUsage` 512 | 1,920 | 0 |
+| `0x84060000` | `0x3460000` | `.bss` | `_NxpPageState.lto_priv.0` 1344; `_NxpClassMap.lto_priv.0` 257; `KeTickCount` 12; `XeEventTable` 512 | 1,971 | 0 |
 | `0x84061000` | `0x3461000` | `.bss` | `_NxpPageState.lto_priv.0` 2752; `KiTimerTableListHead` 512 | 832 | 0 |
-| `0x84062000` | `0x3462000` | `.bss` | `_XeInterruptShadows` 2208; `KiInitialProcess` 632; `KiTimerTableLock` 64; `KiNode0` 40 | 1,152 | 0 |
-| `0x84063000` | `0x3463000` | `.bss` | `_XeInterruptShadows` 1984; `_PmSelected` 1568 | 544 | 0 |
-| `0x84064000` | `0x3464000` | `.bss` | `_PmSelected` 480; `_NxpFreeLists` 28; `KiInitialThread` 736; `NxcFreeBcbs` 4 | 1,736 | 1,112 |
+| `0x84062000` | `0x3462000` | `.bss` | `_XeInterruptShadows` 2208; `KiInitialProcess` 632; `KiTimerTableLock` 64; `KiNode0` 40; `IdexChannelObject` 264 | 888 | 0 |
+| `0x84063000` | `0x3463000` | `.bss` | `_XeInterruptShadows` 1984; `_PmSelected` 1568; `NxkEepromImage` 256 | 288 | 0 |
+| `0x84064000` | `0x3464000` | `.bss` | `_PmSelected` 480; `_NxpFreeLists` 28; `KiInitialThread` 736; `NxcFreeBcbs` 4; `XboxAlternateSignatureKeys` 256; `XePublicKeyData` 284 | 1,196 | 1,112 |
 | `0x84065000` | `0x3465000` | `PAGE` | No compiler extent/sizeof owner established | 2,500 | 1,596 |
 
 ## RAM versus ROM placement

@@ -82,10 +82,16 @@ Each change gets its own PR and matched outputs, actual page recovery and comple
 
 ## Deeper research extension
 
-The new [[Memory-Runtime-Physical-Owners]] accounts all 332 unavailable pages at the current main's completed frozen allocation-test checkpoint, including 31 wholly empty bucket pages / 124 KiB. Public pool/cache totals overlap raw physical ownership as documented there. The [[Memory-Resident-Page-Atlas]] gives all 102 image pages, current physical mappings, and 48 exact global/table sizes plus four structure types.
+The new [[Memory-Runtime-Physical-Owners]] accounts all 332 unavailable pages at the current main's completed frozen allocation-test checkpoint, including 31 wholly empty bucket pages / 124 KiB. Public pool/cache totals overlap raw physical ownership as documented there. The [[Memory-Resident-Page-Atlas]] gives all 102 image pages, current physical mappings, and 59 exact global/table sizes plus eight structure-body proofs.
 
 The [[Memory-ROM-and-Cold-Code]] audit identifies the actual runtime prefetch patch, reset shadow staging and export/callback address contracts. It also finds 192 extra interrupt stubs / 1,344 bytes beyond the emitted 64-entry IDT. Their arithmetic consumers need a vector-domain proof before deletion; crossing a linker page boundary could recover 4 KiB, but no recovery is claimed yet.
 
 The new [[Memory-Reference-Content-and-ROM]] resolves 13 more bytes of exact export metadata, leaving 56,153 retained bytes semantically unknown. Pattern/reference evidence is listed for all 246 prior unknown ranges without pretending to have the original function/structure boundaries. Its two captured ROM maps differ; neither endpoint's known lower aliases appears in the bounded execution traces. Per-event fetch identity and transient mapping history remain missing.
 
 Function code extents, per-call stack exposure and dynamic objects are different memory quantities. The current ledger measures emitted code and object bodies; it does not claim compiler stack-frame bounds or worst nested/interrupt stack depth for every function. Dynamic pool capacity is not automatically the exact requested payload. These remaining measurements should be targeted where a proposed reduction depends on them.
+
+## Further object and vector ownership
+
+[[Memory-Allocation-Object-Ledger]] lists all 429 live small objects, grouped into 54 tags, and every whole-page pool run. Actual cache pointers and compiler-proved offsets resolve 25 of the 28 whole-page pages: 64 KiB ordinary buffers, 32 KiB private reserves and a 4 KiB shared zero page. Three whole-page allocations remain unidentified. These are components of the existing pool total, not new charges.
+
+[[Memory-Additional-Table-Lifetimes]] adds eleven exact global sizes and four structure bodies, raising proved resident content to 367,003 bytes and leaving 36,253 unresolved. [[Memory-Interrupt-Vector-Lifetimes]] finds an inherited admission mismatch: unsupported PIC IRQs can translate beyond the 64-entry IDT, with unchecked connect/query paths. Correct software admission is a prerequisite for removing the 1,344-byte extra-stub range or specializing the 256-entry usage arrays. No current game failure is attributed to this finding.

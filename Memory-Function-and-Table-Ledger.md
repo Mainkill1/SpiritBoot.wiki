@@ -1517,3 +1517,5 @@ The storage seal removes seven public PnP/AddDevice routes, but persistent class
 ## Additional exact object and page proofs
 
 [[Memory-Resident-Page-Atlas]] extends this same build with fourteen more exact global sizes, giving 48 global/table proofs plus four runtime structure-body proofs. It shows every resident image page and matched live physical address. [[Memory-Runtime-Physical-Owners]] accounts current main's complete unavailable physical backing separately from the static image. The additional structure sizes are not new allocations, and the page ledger does not assert every linked function is exercised or removable.
+
+The next extension, [[Memory-Additional-Table-Lifetimes]], proves eleven more globals and four structure bodies. The current page atlas includes all 59 global/table proofs, with 367,003 known resident content bytes and 36,253 unresolved. [[Memory-Allocation-Object-Ledger]] supplies every captured live small allocation and backend run; [[Memory-Interrupt-Vector-Lifetimes]] supplies the assembly-domain audit.
