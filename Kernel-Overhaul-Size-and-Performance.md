@@ -120,3 +120,28 @@ Completion means fewer uniquely owned physical pages, preserved title allocation
 ## Decision
 
 **Yes: investigate a lower-level kernel overhaul. Start with a fixed-platform boot/runtime storage split and worker ownership, while completing the already measured pool saving.** The entire kernel does not need replacement at once. Actual game minimum-free capacity and contiguous pressure should determine how urgently the remaining approximately 1% installed-RAM gap must be addressed, and which physical owner matters most.
+
+## October 10: native discovery and the next structural boundary
+
+Two bounded Steam Deck user-cycle recordings completed with normal emulator exits. The existing sampler used `cycles:u` at97Hz with the monotonic clock and an external xemu perf map; both recordings parse successfully with zero recorded lost events. Symbol attribution uses the matching unstripped SpiritBoot image. These are discovery recordings, not uninstrumented performance comparisons.
+
+| Authored observation window | Direct kernel JIT sampled-period share | Largest observed host-side work | Interpretation |
+| --- | ---: | --- | --- |
+| Conker menu, PR152 BIOS |0.830%|Three disjoint TB lookup/helper/hash leaves total14.290%; libsamplerate6.248%|Both boundary images show the normal animated bar menu. Forty kernel samples are sparse evidence, not a comprehensive per-function cost census. |
+| PGR2, plain-main BIOS |0.888%|libsamplerate26.312%; physical32-bit load5.335%; translation-internal2.695%|The unchanged input route's window begins during the course flyover and ends at the parked red-car start. It is a mixed transition recording, not a stationary performance result. |
+
+Host-library percentages include unresolved internal symbols. Host helpers are not charged back to guest callers. Sampling does not measure blocking, GPU execution, inclusive BIOS-caused host work or frame-critical elapsed time. The percentages cannot establish an upper bound on architectural gains. The emulator is the pinned clean reference `dcc536830deba245eec36cd009db5860ca04884c`, not a claim about every subsequent fork change. Existing xemu#329 already investigates the lookup path; this recording does not create another duplicate optimization.
+
+The largest directly attributed kernel entries are timer/interrupt/dispatch functions. No new dominant cache-hit or pool function is established in the Conker menu. The actionable BIOS question remains which mappings, object lifetimes and I/O requests can be avoided, alongside structural resident-size reduction.
+
+### Fixed-FATX specialization: a measured counterfactual
+
+[Issue156](https://github.com/Mainkill1/SpiritBoot/issues/156) tracks a fresh plain-main release64 experiment. Making the Xbox format predicate constant removes1,440 `.text` bytes and crosses one page boundary: linked resident image408→404KiB. This is not an actual physical-owner census, a title-capacity result or a speedup. The experimental edit was restored; no firmware containing it was deployed or merged.
+
+The mount path recognizes FATX16/FATX32, but the public filesystem control device and mounted volumes have different extension layouts. Tracing further shows that `NtQueryVolumeInformationFile` rejects ordinary direct-device queries other than `FileFsDeviceInformation`, which it answers itself before filesystem dispatch. That substantially narrows the initially suspected public control-device query route; it does not prove every internal/custom IRP consumer or all teardown paths. There is no reproduced boundary fault to claim or fix yet.
+
+The next implementation gate is a caller/lifetime proof and focused public-operation regression, followed by a safely scoped specialization. If the safe form loses the page saving, retain that result rather than removing a guard merely to meet a size number.
+
+### Qualification status
+
+PR152's eight Windows PGR2 ABBA/BAAB runs completed with all boundaries visually checked: guest cadence+0.03%, process CPU+0.22%, p95+0.01%, p99−3.81%. Those observations show essentially unchanged capped cadence, not an FPS gain. Windows Conker qualification is progressing. The Deck's original corrupted-texture run remains excluded under issue154; subsequent normal retained-state diagnostics do not erase it or identify its cause. PR152 remains unmerged.
