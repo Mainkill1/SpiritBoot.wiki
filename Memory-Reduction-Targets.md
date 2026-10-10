@@ -218,3 +218,7 @@ The inventory now exists. The next implementation must prove an exclusive lifeti
 Main has a **696 KiB final availability gap**. The optional combined candidate has a **280 KiB gap**, but is not game-accepted. Retail 5838 is another close image-size reference; its public allocation probe has not run, so its expected 180 KiB image cannot replace Complex's measured total census.
 
 Success requires a normal 64 MiB release with firmware-owned overhead and usable title allocation capacity equal to or better than the reference, without losing storage, input, reset, rendering or performance. A larger ROM is acceptable. A RAM tax hidden in extra guest memory is not footprint reduction.
+
+## Three BIOS comparison guide
+
+[[Memory-Comparison-and-Removal-Guide]] reconciles the initial and post-activity gaps, distinguishes image from runtime backing, and lists the owner/lifetime proof needed for each saving. [[Memory-Three-BIOS-Public-API-Comparison]] places all 366 reference ordinals in one table, keeping inferred reference walks separate from exact owned compiler extents.

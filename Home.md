@@ -64,3 +64,5 @@ Public documentation contains source references and behavioral conclusions. Prop
 - [[SpiritBoot-Main-Physical-Ownership]]
 - [[SpiritBoot-Latest-Candidate-Extent-Ledger]]
 - [[Memory-Reduction-Targets]]
+- [[Memory-Comparison-and-Removal-Guide]]
+- [[Memory-Three-BIOS-Public-API-Comparison]]

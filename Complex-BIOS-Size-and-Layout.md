@@ -151,3 +151,7 @@ This page combines the frozen Complex4627 layout census, two retained block-entr
 ## Current plain-main comparison and third reference
 
 The new [[Retail-5838-BIOS-Size-and-Layout]] keeps the supplied retail kernel separate from Complex. [[SpiritBoot-Main-Emitted-Extent-Ledger]] records every exact emitted extent in the source/artifact bound to the plain-main capture at `f60f8de605cb`, excluding ROM/pool experiments. [[SpiritBoot-Main-Physical-Ownership]] accounts for all 332 unavailable pages at its completed guest checkpoint. [[Memory-Reduction-Targets]] compares those results, preserves historical revision boundaries, and links the updated reduction issues. The historical figures on this page are not silently replaced or upgraded.
+
+## Three BIOS comparison guide
+
+[[Memory-Comparison-and-Removal-Guide]] reconciles the initial and post-activity gaps, distinguishes image from runtime backing, and lists the owner/lifetime proof needed for each saving. [[Memory-Three-BIOS-Public-API-Comparison]] places all 366 reference ordinals in one table, keeping inferred reference walks separate from exact owned compiler extents.

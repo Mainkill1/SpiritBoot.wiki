@@ -111,3 +111,7 @@ Next requirement: identify the actual XBE-launch rejection, permit only the owne
 - No function is approved for deletion because a bounded run failed to call it.
 - ROM mapping, optional SpiritBoot ROM execution, compressed ROM size and resident kernel RAM are distinct mechanisms.
 - This work produces a removal-investigation list. It has not changed firmware, proved game compatibility, or achieved memory parity.
+
+## Three BIOS comparison guide
+
+[[Memory-Comparison-and-Removal-Guide]] reconciles the initial and post-activity gaps, distinguishes image from runtime backing, and lists the owner/lifetime proof needed for each saving. [[Memory-Three-BIOS-Public-API-Comparison]] places all 366 reference ordinals in one table, keeping inferred reference walks separate from exact owned compiler extents.
