@@ -35,3 +35,16 @@
 - [[Memory-Interrupt-Vector-Lifetimes]]
 
 - [[Memory-Reference-Table-and-Function-Ownership]]
+
+
+## Retail 5838 and current main sizing update — 2026-10-10
+
+- [[Retail-5838-BIOS-Size-and-Layout]]
+- [[Retail-5838-Function-Ledger]]
+- [[Retail-5838-Public-API-Comparison]]
+- [[Retail-5838-Data-and-Physical-Atlas]]
+- [[Retail-5838-Unclassified-Image-Ranges]]
+- [[SpiritBoot-Main-Emitted-Extent-Ledger]]
+- [[SpiritBoot-Main-Physical-Ownership]]
+- [[SpiritBoot-Latest-Candidate-Extent-Ledger]]
+- [[Memory-Reduction-Targets]]

@@ -318,3 +318,8 @@ The2,093-event production allocation/free replay retains86 pool pages with exist
 The paused owned thread list, using offsets compiled from exact production source, identifies four executive workers (48 KiB), one filesystem overflow worker (12 KiB), one ATA worker (12 KiB), the title thread (64 KiB), and initial idle stack (12 KiB). Their37 committed pages match the public stack count. The idle stack is already charged in resident image/BSS ownership; do not add it again. A terminated Phase1 thread has no mapped stack pages.
 
 Xbox already omits the balance-manager thread and already has one filesystem overflow queue. The hypercritical worker serves thread teardown through a direct `KiInsertQueue`, bypassing `ExQueueWorkItem`. Counting only that public queueing function would incorrectly label the reaper unused. [Issue #143](https://github.com/Mainkill1/SpiritBoot/issues/143) tracks the measured ownership and one-worker investigation. No worker is removed solely for being idle.
+
+
+## Current plain-main comparison and third reference
+
+The new [[Retail-5838-BIOS-Size-and-Layout]] keeps the supplied retail kernel separate from Complex. [[SpiritBoot-Main-Emitted-Extent-Ledger]] records every exact emitted extent in the source/artifact bound to the plain-main capture at `f60f8de605cb`, excluding ROM/pool experiments. [[SpiritBoot-Main-Physical-Ownership]] accounts for all 332 unavailable pages at its completed guest checkpoint. [[Memory-Reduction-Targets]] compares those results, preserves historical revision boundaries, and links the updated reduction issues. The historical figures on this page are not silently replaced or upgraded.

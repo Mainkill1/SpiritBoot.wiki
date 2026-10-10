@@ -146,3 +146,8 @@ The research priorities are to finish readonly/callback-object lifetime accounti
 ### Evidence and maintenance
 
 This page combines the frozen Complex4627 layout census, two retained block-entry traces, the function-walk/unknown-range ledgers, table/function ownership addendum and the newer typed-retained-data audit. It does not announce a new firmware patch or game-performance measurement. The public ABI footprint study records its retrieved XboxDev/nxdk header blob; proprietary inputs remain private. Update this page only with a named artifact/checkpoint and a disjoint accounting reconciliation.
+
+
+## Current plain-main comparison and third reference
+
+The new [[Retail-5838-BIOS-Size-and-Layout]] keeps the supplied retail kernel separate from Complex. [[SpiritBoot-Main-Emitted-Extent-Ledger]] records every exact emitted extent in the source/artifact bound to the plain-main capture at `f60f8de605cb`, excluding ROM/pool experiments. [[SpiritBoot-Main-Physical-Ownership]] accounts for all 332 unavailable pages at its completed guest checkpoint. [[Memory-Reduction-Targets]] compares those results, preserves historical revision boundaries, and links the updated reduction issues. The historical figures on this page are not silently replaced or upgraded.
