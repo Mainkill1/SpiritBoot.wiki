@@ -259,3 +259,40 @@ Interrupt admission correctness ([PR #133](https://github.com/Mainkill1/SpiritBo
 Source is reconstructed from SpiritBoot's [pinned ordered patches](https://github.com/Mainkill1/SpiritBoot/blob/d4350b603452e029d0862fb48e7d4907e489e8ef/sources/firmware-lock.json). Exact build inputs, compiler flags, static-root analysis, sizeof emissions, capture identity, disjoint page owners and object ledgers remain in the lab; original numerical tables are published in this wiki. Evidence payloads are not merged into product main.
 
 Refresh this page from an explicit new main revision and a matched checkpoint. Do not mix a 128 MiB layout, a draft candidate, a post-burst census and a cold-start public statistic into one baseline.
+
+## Current-main ROM residency measurement
+
+The memory-first requirement is now **RAM footprint at or below the supplied Complex reference while preserving ordinary64 MiB compatibility**. Up to1 MiB of flash is acceptable. Flash size and resident RAM remain separate quantities.
+
+[Refreshed draft PR118](https://github.com/Mainkill1/SpiritBoot/pull/118) is rebased on main`f60f8de605cbbdce2f22e4bc3489e1c1487dcb59`, including the newer interrupt, DMA, dead-stack and error-log correctness changes. Its ROM profile currently uses a512 KiB file. The refreshed reconstructed source tree is`217d95a9f06cea8505ea87fd58db66acac1c9d6c`.
+
+Both current-main RAM and refreshed ROM builds completed the unchanged allocation/lifetime guest:576 allocations,40 synchronized thread lifetimes, then a pause immediately after the guest's final END marker. Every unavailable physical RAM page is assigned exactly once; ROM-backed mappings are counted separately. The same local xemu, EEPROM, HDD seed and guest were used.
+
+| Matched final checkpoint | Current RAM firmware | Refreshed ROM firmware | Previously measured Complex |
+| --- | ---: | ---: | ---: |
+| Unavailable physical pages |332|244|158|
+| Unavailable RAM |1328 KiB|976 KiB|632 KiB|
+| Resident kernel RAM, including header |408 KiB|56 KiB|180 KiB|
+
+The total includes title allocations and hardware reservations consistently. It is not a pure firmware subtotal. Current-main RAM results reproduce the earlier matched332-page total. Complex was not rerun for this refresh; its existing pinned result remains the comparison point.
+
+The refreshed ROM profile moves80 text pages,7 readonly-data pages and1 PAGE page to flash, recovering352 KiB of RAM. Mutable data, BSS, the header and the excluded runtime-modified text page remain RAM. The new total is still344 KiB above Complex. **Kernel-image parity is achieved in this probe; total-RAM parity and title compatibility are not.**
+
+Remaining ROM-profile owners:
+
+| Physical owner | RAM |
+| --- | ---: |
+| Resident kernel/header |56 KiB|
+| Page-supply links and pin state |96 KiB|
+| Pool run/bitmap metadata |12 KiB|
+| Installed page tables |68 KiB|
+| Residual PFN/working-set backing |8 KiB|
+| Low boot reservations |24 KiB|
+| NV2A padding |64 KiB|
+| Pool window, including cache |344 KiB|
+| Other system-PTE backing, including stacks |148 KiB|
+| Title virtual allocation backing |148 KiB|
+| Live contiguous allocations |8 KiB|
+| **Total** |**976 KiB**|
+
+Within the pool window,31 bucket pages /124 KiB contain no live objects. This is retention, not proof of a leak or permission to discard cache reserves. The page census is a mechanism measurement; it makes no FPS, audio or full game compatibility claim. PR118 remains draft and historical PGR2 failure#120 remains unresolved.

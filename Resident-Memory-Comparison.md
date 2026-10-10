@@ -212,3 +212,7 @@ The function/table ledger was refreshed against merged main, including fresh tab
 ## Current deeper breakdown
 
 See [[Memory-Resident-Page-Atlas]] for every main image page and additional exact object sizes, [[Memory-Runtime-Physical-Owners]] for the fresh current-main physical census, [[Memory-ROM-and-Cold-Code]] for owned placement/consumer contracts, and [[Memory-Reference-Content-and-ROM]] for the second bounded reference pass. These pages retain exact build/checkpoint identities and explicit unknown ranges. They do not merge older availability totals or prototype results into current main.
+
+## Current-main ROM refresh
+
+The fresh current-main comparison recovers352 KiB with optional ROM backing: total unavailable RAM1328→976 KiB at the identical final allocation/lifetime checkpoint. The previously matched Complex result is632 KiB, leaving344 KiB. Resident kernel RAM alone is56 KiB versus Complex180 KiB. Full owner accounting and qualification limits are recorded in [[SpiritBoot-BIOS-Size-and-Layout#current-main-rom-residency-measurement]]. This is not a claim that total firmware compatibility is complete.
