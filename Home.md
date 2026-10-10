@@ -11,6 +11,9 @@ This wiki documents **every public kernel export** and the internal cache/filesy
 | [[Runtime-Calls]] | Individual filesystem-cache, memory, native-service, object, process, runtime, crypto, loader and remaining entries |
 | [[Cache-and-Pinning]] | Maps, BCB ownership/reuse, cache-block limits, exceptions, paging completion, write-back and teardown |
 | [[FATX-and-Save-Contracts]] | Directory markers, cache/cluster crossings, allocation versus EOF, overwrite/reextend, persistent saves and false disc/disk-full errors |
+| [[Resident-Memory-Comparison]] | Detailed RAM layouts, ROM execution evidence, lifecycle differences and measured reductions |
+| [[Memory-Function-and-Table-Ledger]] | Every measured owned compiler extent and 32 table-size proofs, with retention and uncertainty |
+| [[Memory-Reference-Census]] | All 330 public size comparisons, 1,361 anonymous/public entry measurements and unclassified ranges |
 | [[Boot-Memory-and-Lifecycle]] | 64/128 MiB layouts, checked aliases, relocation accounting, pin/DMA ordering and reset boundaries |
 | [[Clean-Room-and-Validation]] | Source baseline, clean-room boundary, observed Complex behavior, ABI caveats and qualification matrix |
 
