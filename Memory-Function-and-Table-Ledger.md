@@ -2,11 +2,25 @@
 
 ## Identities and interpretation
 
-The function ledger describes the tested and merged #129 integration, reconstructed tree `1277f2b7bf45a0992ef56d45d55815396d46ac8d`. It has 1438 compiler input-section extents and 531 compiled object/source edges. Image backing is 102 pages / 408 KiB.
+This ledger describes merged main `d4350b603452e029d0862fb48e7d4907e489e8ef`, reconstructed tree `1277f2b7bf45a0992ef56d45d55815396d46ac8d`. The fresh census has **1,438 compiler input-section extents, 4,298 COFF symbol records, 531 compiled object/source edges, and 34 table-size/declaration proofs**. Resident image backing remains **102 pages / 408 KiB**.
 
-Compiler input extents are emitted sections, not guaranteed exclusive C function bodies. Aliases, LTO inlining, shared helpers and compiler padding matter. Per-row byte values must not be added to next-symbol spans or shared page counts. Root labels inherit the conservative static model from original tree `dfbb6cb16da7a78694e94171842f4175f4b23188`; they are not a fresh candidate execution/call-graph proof. Candidate compiler extents and the actual compiled-source census were remeasured. Root evidence is conservative: it does not prove a function executes in every game or can safely be removed. INIT rows are already discarded at the title checkpoint. Public exports and asynchronous callbacks remain compatibility roots.
+The export roots and conservative callback/direct-call model were recomputed from this exact build. These are static retention reasons, not runtime coverage or proof of final consumers. Compiler extents can include inlining, clones and padding; the full disjoint section partition accounts every shipped content byte exactly once. Aliases and shared page counts must not be added as extra bytes. A next-symbol span is never presented as `sizeof`.
 
-The full shipped section partition is nonoverlapping; unclassified bytes remain explicit. Deleting 100 bytes does not necessarily recover a 4 KiB page. See [[Resident-Memory-Comparison]].
+INIT and resources are already discarded at the title checkpoint. Exported functions and asynchronous callbacks remain compatibility roots even when bounded traces do not observe them. Readonly tables may be placement candidates; mutable state and active stacks need RAM. See [[Resident-Memory-Comparison]] and [[Memory-Reference-Census]].
+
+## Disjoint section accounting
+
+| Section | Content bytes | Named extent/table union | Explicitly unattributed bytes | Resident backing |
+| --- | ---: | ---: | ---: | ---: |
+| .text | 328,884 | 316,844 | 12,040 | 324 KiB |
+| .data | 2,064 | 0 | 2,064 | 4 KiB |
+| .rdata | 25,864 | 12,854 | 13,010 | 28 KiB |
+| .bss | 43,944 | 31,437 | 12,507 | 44 KiB |
+| PAGE | 2,500 | 0 | 2,500 | 4 KiB |
+| INIT | 89,664 | 35,102 | 54,562 | Already discarded |
+| .rsrc | 2,760 | 0 | 2,760 | Already discarded |
+
+One header page adds 4 KiB. The **495,680 section-content bytes** form a nonoverlapping partition. 86 resident section pages contain multiple proved extents, so deleting one function need not free any whole page.
 
 ## Complete emitted-extent ledger
 
@@ -1451,47 +1465,51 @@ The full shipped section partition is nonoverlapping; unclassified bytes remain 
 | _xHalEndOfBoot@0 | 0x840513e4 | .text | 1 | ntoskrnl/fstub/halstub.c | address-taken / callback or conservative constant root |
 | @xHalReferenceHandler@4 | 0x84051424 | .text | 1 | ntoskrnl/fstub/halstub.c | address-taken / callback or conservative constant root |
 
-## Independently measured static tables
+## Table and state-size proofs
 
-These 32 proofs belong to original reconstructed tree `dfbb6cb16da7a78694e94171842f4175f4b23188`, release64. Their sizes were obtained from production translation units with captured flags or generated declarations. They were not remeasured against #129. The listed table-containing sources were unchanged by the three bounded fixes. Next-symbol gaps are not sizeof.
+Sizes were freshly compiled from the matching production translation units with captured release64 flags (LTO disabled only to emit the audit constants). The two generated arrays use their exact declarations and the 32-bit ABI.
 
-| Object | True bytes | Source and measurement kind |
-| --- | ---: | --- |
-| XeInterruptShadows | 4192 | ntoskrnl/xb/interrupt.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| NxcBlocks | 1360 | ntoskrnl/xb/mm/cache.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| NxContigInitial | 1024 | ntoskrnl/xb/mm/contig.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| PmSelected | 2048 | ntoskrnl/xb/mm/persistence.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| PmRestored | 2048 | ntoskrnl/xb/mm/persistence.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| PmStageDescriptors | 20200 | ntoskrnl/xb/mm/persistence.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| NxpPageState | 4096 | ntoskrnl/xb/mm/pool.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| P0BootStackData | 12288 | ntoskrnl/xb/kistacks.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| KiDoubleFaultStackData | 4096 | ntoskrnl/xb/kistacks.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_00000102 | 128 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_40000002 | 144 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_40000370 | 4 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_40020056 | 4 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_400200af | 4 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_80000001 | 156 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_80000288 | 8 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_80090300 | 288 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_80092010 | 16 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_80096004 | 4 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_80130001 | 20 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0000001 | 1644 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0000202 | 1584 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0020001 | 396 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0030001 | 48 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0030059 | 36 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c00a0001 | 216 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0130001 | 88 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| table_c0150001 | 156 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| error_table | 240 | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| VidpFontData | 1248 | drivers/base/bootvid/fontdata.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
-| NxkrnlNlsCase | 4870 | /home/codex/xemu-shader-workbench-handoff/.scratch/error-ring-main-20261009-evidence/main64/work-c9ok0ihz/build/ntoskrnl/xb-nls.c; generated declaration unsigned char[4870] |
-| NxkExportDirectory | 1552 | /home/codex/xemu-shader-workbench-handoff/.scratch/error-ring-main-20261009-evidence/main64/work-c9ok0ihz/build/ntoskrnl/xb-exports.c; generated declaration ULONG[10+378], current32-bit ABI ULONG=4 |
+| Table/state object | Bytes | Section | Owned source and proof |
+| --- | ---: | --- | --- |
+| XeInterruptShadows | 4192 | .bss | ntoskrnl/xb/interrupt.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| NxcBlocks | 1360 | .bss | ntoskrnl/xb/mm/cache.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| NxContigInitial | 1024 | .bss | ntoskrnl/xb/mm/contig.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| PmSelected | 2048 | .bss | ntoskrnl/xb/mm/persistence.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| PmRestored | 2048 | .bss | ntoskrnl/xb/mm/persistence.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| PmStageDescriptors | 20200 | INIT | ntoskrnl/xb/mm/persistence.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| NxpPageState | 4096 | .bss | ntoskrnl/xb/mm/pool.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| NxpClassMap | 257 | .bss | ntoskrnl/xb/mm/pool.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| NxpFreeLists | 28 | .bss | ntoskrnl/xb/mm/pool.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| P0BootStackData | 12288 | .bss | ntoskrnl/xb/kistacks.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| KiDoubleFaultStackData | 4096 | .bss | ntoskrnl/xb/kistacks.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_00000102 | 128 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_40000002 | 144 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_40000370 | 4 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_40020056 | 4 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_400200af | 4 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_80000001 | 156 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_80000288 | 8 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_80090300 | 288 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_80092010 | 16 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_80096004 | 4 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_80130001 | 20 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0000001 | 1644 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0000202 | 1584 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0020001 | 396 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0030001 | 48 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0030059 | 36 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c00a0001 | 216 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0130001 | 88 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| table_c0150001 | 156 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| error_table | 240 | .rdata | sdk/lib/rtl/error.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| VidpFontData | 1248 | .rdata | drivers/base/bootvid/fontdata.c; actual production TU sizeof compiled with captured current release64 flags; LTO disabled for emitted constant |
+| NxkrnlNlsCase | 4870 | .rdata | Generated ntoskrnl/xb-nls.c; generated declaration unsigned char[4870] |
+| NxkExportDirectory | 1552 | .rdata | Generated ntoskrnl/xb-exports.c; generated declaration ULONG[10+378], current32-bit ABI ULONG=4 |
 
 ## Lifetime and removal limits
 
-The 20,200-byte boot persistence descriptor table is already INIT. The 12,288-byte boot-named stack becomes the idle stack and is live. Fault stacks, writable metadata, cache descriptors and pin state cannot execute or live as mutable objects in ROM. Readonly tables are separate placement candidates, with stable-address and access-cost checks.
+The 20,200-byte boot persistence descriptor table is already INIT. The 12,288-byte boot-named stack becomes the idle stack and stays live. Fault stacks, writable cache/allocator metadata and pin state cannot become ROM-only objects. The Unicode/status/font tables are readonly placement candidates, with valid lifetime, relocation and access-cost checks still required.
 
-The initial conservative graph leaves 218 executable-symbol records / 1,932 inferred bytes outside root closure; some are interior assembly labels/data. Eight additional INIT candidates total 538 inferred bytes. Neither figure licenses deleting exports or supports a large dead-code gain. Boot-PnP roots need a final-consumer proof before any migration.
+The initial root-absence estimate (218 symbol records / 1,932 inferred bytes) included assembly labels/data and is retained only as historical research. It is not a current exact removable-code total. No large dead-code deletion is established.
+
+The storage seal removes seven public PnP/AddDevice routes, but persistent class dispatch/init copies, channel interfaces, IDE timers, DPCs, retry and I/O completion callbacks remain. Ten explicitly retained storage roots total 17,887 emitted bytes in this merged tree. That gross subtotal is not a reclaimable-page estimate. The full lifetime audit is summarized in [[Memory-Lifetime-and-Reduction-Plan]].

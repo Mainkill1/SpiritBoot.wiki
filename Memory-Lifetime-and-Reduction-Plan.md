@@ -1,0 +1,81 @@
+# Memory lifetimes and incremental reduction plan
+
+## Current measured target
+
+Merged main `d4350b60` retains 408 KiB of kernel image backing versus 180 KiB in the reference, a 228 KiB image gap. At the identical public guest initial checkpoint, available memory differs by 572 KiB. Availability includes runtime and probe allocations; it is not a firmware-only subtotal. These measurements are separate from the older 639-page physical census and must not be combined across revisions.
+
+Three tested fixes have landed: unused storage error backing (#126), overwritten dead-stack retention policy (#127), and unnecessary eager HAL bounce backing (#129). The combined initial recovery is 84 KiB. The detailed function/table ledger is refreshed from this merged source, with exact exports and the conservative static graph recomputed rather than inherited from old addresses.
+
+## Owned boot placement versus resident backing
+
+These are exact current header placements, not permanent reservation totals. The loader hands a prepared image to the kernel; INIT/resource and retired bootstrap lifetimes are separate from the mapped address window.
+
+| Item | 64 MB image | 128 MB image | Interpretation |
+| --- | --- | --- | --- |
+| Kernel virtual base | 0x84000000 | 0x84000000 | Stable guest virtual addresses for the image. |
+| Kernel initial physical base | 0x03400000 (52 MiB) | 0x04000000 (64 MiB) | Physical placement, distinct from virtual aliases. |
+| Loader initial physical base/limit | 0x03800000..0x03820000 | 0x07D00000..0x07F00000 | Bootstrap placement; not all stays resident. |
+| Initial low page-table base | 0x03BC0000 | 0x07F00000 | Installed-table lifetime must be checked before freeing backing. |
+| Low PCR region | 0x00030000 | 0x00030000 | Sixteen-page boot mapping. |
+| LoaderBlock/auxiliary pages | 0x00040000 / 0x00041000 | Same | Handoff placement. |
+| Kernel virtual mapping window | 4 MiB | 4 MiB | Does not imply 4 MiB resident kernel backing. |
+
+Source: `boot/nxldr/boot-layout.h`, merged reconstructed tree `1277f2b7...`. The retained measured kernel is 102 pages / 408 KiB. The header also declares 52 retired bootstrap pages (32 loader plus 20 obsolete tables); this is not a new unreclaimed 208 KiB opportunity. The already-merged reclamation/reset work and actual allocator ownership must govern their status. This page does not infer additional live/free pages from addresses alone.
+
+## Storage/PnP: public retirement is insufficient
+
+The owned boot seal changes seven driver objects before initialization memory is freed. Their public PnP handler becomes the resident invalid-request fallback; public AddDevice is cleared. Existing object lookup failures are skipped. The initiating boot thread returns from the discard routine before INIT is freed.
+
+| Driver | Retired public PnP target | Retired public AddDevice target |
+| --- | --- | --- |
+| Pci | PciPnpControl | PciAddDevice |
+| pciide | PciIdeXDispatchPnp | PciIdeXAddDevice |
+| atapi | AtaDispatchPnp | AtaAddChannel |
+| Disk | ClassGlobalDispatch | ClassAddDevice |
+| Cdrom | ClassGlobalDispatch | ClassAddDevice |
+| partmgr | PartMgrPnp | PartMgrAddDevice |
+| NxkBus | PdoDispatchPnp | No corresponding assignment |
+
+This does not clear every copy. Class drivers retain private initialization callbacks and a private dispatch table containing ClassDispatchPnp. Device extensions refer to that table. ATAPI copies the channel interface's prepare/start/reset/IRQ/DMA callbacks. IDE retains its periodic timer operation and completion DPC. Storage retry, notification, worker and IRP completion callbacks remain published.
+
+The ten explicitly forced-resident storage roots total 17,887 emitted bytes in merged tree `1277f2b7...`. That total excludes shared callees, is not a complete current-page deletion candidate, and establishes no reclaimable RAM. Generic PnP worker source is excluded from the Xbox build; it must not be charged merely because it exists in the repository.
+
+Owned references: `ntoskrnl/io/iomgr/driver.c` boot seal; `ntoskrnl/ex/init.c` discard ordering; `drivers/storage/class/classpnp/{class.c,dispatch.c}` private copies; `drivers/storage/ide/atapi/{fdo.c,atapi.c,portstate.c}` interface/DPC ownership; `ntoskrnl/xb/ide.c` timer and completion; `tools/init-force-resident.list` retained roots. The complete line-level source audit stays in the lab evidence, not product main.
+
+## Keep, already discard, investigate
+
+| Item | Current classification | What would permit reduction |
+| --- | --- | --- |
+| Boot persistence descriptors, 20,200 bytes | Already INIT/discarded | Do not count as a future saving. |
+| Boot-named stack, 12,288 bytes | Live idle stack | Replace its actual runtime role before reclaiming. |
+| Double-fault stack, 4,096 bytes | Live fault handling | A different proven fault-stack contract. |
+| PFN links/pin state, 96 KiB at 64 MB | Live allocator state | Smaller representation preserving pins, overflow and deferred free. |
+| Pool page metadata, 12 KiB | Live run/ownership state | Populated-region representation with equal failure/query behavior. |
+| Ordinary cache plus private reserves, 96 KiB | Runtime I/O state | Drain/lifetime proof or a write-back path that eliminates recursive reserve demand. |
+| Unicode/status/font readonly tables | Readonly placement candidates | Stable ROM mapping, correct addresses/relocations and consumer lifetime; access-cost measurement. |
+| Exported or address-taken functions unobserved in traces | Usage unknown | Complete root/consumer proof; no removal based solely on coverage absence. |
+| Sealed public PnP targets with private copies | New discard unknown | Retire each copy and prove in-flight requests/returns drained. |
+| Storage I/O, IRQ, timers, retries and completions | Keep | A smaller runtime implementation preserving media/errors/reset contracts. |
+
+## Why immediate pool return is not yet accepted
+
+Draft #131 keeps one wholly empty page per class/domain and returns surplus backing. Native main/candidate probes complete all 576 allocation lifetimes with identical public capacities and successful statuses. After the same stress history, pool pages fall from 70 to 45: 100 KiB recovered. Initial pages remain equal. The frozen storage guest passes 189/189.
+
+However, isolated guest-clock cost measurements reveal repeated 128-object burst work is about 21%, 121% and 249% slower for requests of 64, 512 and 1,024 bytes respectively. A single-object reuse loop is about 2–4% slower. All checksum/state results agree. This is allocation/free cost, not measured gameplay FPS. Main retains and reuses burst pages; the candidate repeatedly releases and recreates them. The candidate remains draft. A reuse/trim boundary must address that churn before game acceptance. The recovery is not part of merged main.
+
+## ROM execution and its limits
+
+The supplied reference traces show startup ROM execution and no post-title ROM execution in the covered workloads. That does not prove no rare reset/error/indirect ROM path exists. There is no established evidence that routine runtime ROM calls explain its smaller image.
+
+An uncompressed readonly executable region can potentially execute from mapped ROM. Compressed firmware bytes cannot. Any writable globals, stacks and mutable tables still require RAM. Export addresses, callback copies, branch/relocation targets and reset mappings must remain valid; all users of a moved table must retain valid addresses. The existing ROM-placement prototype #118 reported a large footprint reduction but failed PGR2 and remains unqualified.
+
+## Practical order
+
+1. Retain the merged bounded corrections and maintain the disjoint ledger.
+2. Resolve pool burst reuse versus idle recovery; separately examine finer capacities for demonstrated live-object waste.
+3. Complete one callback family's final-consumer proof before moving its code/data to INIT.
+4. Audit the remaining source-proved live metadata and readonly placement opportunities.
+5. Specialize fixed-platform runtime service boundaries where they retain generic code; keep actual runtime I/O behavior.
+6. Revisit ROM placement as a separate compatibility-qualified experiment.
+
+Each change gets its own PR and matched outputs, actual page recovery and complete cost measurements. No paper byte sum substitutes for recovered physical pages, and memory recovery alone does not prove a game speed gain.

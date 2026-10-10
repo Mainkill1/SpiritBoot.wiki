@@ -17,3 +17,9 @@
 - [[Resident-Memory-Comparison]]
 - [[Memory-Function-and-Table-Ledger]]
 - [[Memory-Reference-Census]]
+
+- [[Memory-Lifetime-and-Reduction-Plan]]
+
+- [[Memory-Reference-Deep-Census]]
+- [[Memory-Reference-Entry-Walk-Ledger]]
+- [[Memory-Reference-Unclassified-Ranges]]

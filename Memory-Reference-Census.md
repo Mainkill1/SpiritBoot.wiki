@@ -10,6 +10,12 @@ There are 1,361 inferred entry walks, not 1,361 certified functions. Shared tail
 
 Two traces record 11,084,723 and 12,572,266 block entries. ROM execution occurs during startup; none after title entry in those traces. This does not qualify every reset, error or gameplay path or demonstrate universal absence of ROM calls. Mapped ROM aliases alone are not executed code.
 
+## Deeper accounting update
+
+[[Memory-Reference-Deep-Census]] refines the old 58,410 unknown bytes into 1,504 bytes of exact export metadata, 740 bytes of additional bounded trace-anchored coverage and 56,166 still-unknown bytes. It reconciles every byte of the 180 KiB physical image, including shared section pages. The original image total is unchanged. Walk-size summation double-counts 1,424 bytes; inferred address envelopes cannot be function sizes. Runtime ROM execution remains unobserved in both retained traces, including captured lower aliases, with dynamic-alias and workload limits stated.
+
+The exhaustive metadata is published in [[Memory-Reference-Entry-Walk-Ledger]] and [[Memory-Reference-Unclassified-Ranges]]. Unknown table boundaries and unobserved calls remain explicit.
+
 ## All 330 public entry comparisons
 
 Owned-side sizes refer to the original release64 audit tree, not a newly measured #129 table.

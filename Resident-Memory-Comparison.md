@@ -14,7 +14,7 @@ The covered traces do **not** show Complex executing runtime functions directly 
 
 ## Detailed inventories
 
-- [Owned function and table ledger](Memory-Function-and-Table-Ledger): every measured candidate compiler extent (1,438), candidate source attribution, and 32 table-size proofs pinned to the original build. Candidate COFF index has 4,298 records and 531 compiled object/source edges.
+- [Owned function and table ledger](Memory-Function-and-Table-Ledger): all 1,438 merged-main compiler extents, source attribution, freshly recomputed exact exports/conservative graph, and 34 matching table-size/declaration proofs. The COFF index has 4,298 records and 531 compiled object/source edges.
 - The original local inventory has 4,300 COFF records and 1,439 compiler extents. Its original and fresh candidate CSV/JSON artifacts remain in the retained lab evidence; these wiki links lead to human-readable ledgers, not downloads.
 - [Reference census](Memory-Reference-Census): all 330 public size comparisons, 1,361 inferred entry measurements, ROM observations and explicit unknown boundaries. It publishes original metadata, not reference code.
 - [Combined-tree checkpoint below](#7-combined-tree-checkpoint-after-the-first-corrections): the frozen allocation/lifetime guest and independently verified corrections. The original 656 KiB initial availability deficit was 636 KiB after #126/#127 and is now 572 KiB with merged #129.
@@ -202,3 +202,7 @@ Savings are not additive until measured in one combined tree. No whole-firmware 
 [PR #129](https://github.com/Mainkill1/SpiritBoot/pull/129), fixing [issue #128](https://github.com/Mainkill1/SpiritBoot/issues/128), merged at `d4350b603452e029d0862fb48e7d4907e489e8ef` after all twelve exact-head checks passed on `dbae9e1ced2754f00079e39798255841fe32487a`. Its reconstructed tree and local tested tree are identical. Evidence stays outside product main. No new release has been posted in this checkpoint.
 
 The comparison is tracked on [issue #106](https://github.com/Mainkill1/SpiritBoot/issues/106). [Issue #14](https://github.com/Mainkill1/SpiritBoot/issues/14#issuecomment-6091122444) carries the pool follow-up. The Windows user session and test devices were left untouched by these local probes.
+
+## Fresh ledger and next-lifetime audit
+
+The function/table ledger was refreshed against merged main, including fresh table proofs and current-address export/callback graph data. Its disjoint section total is 495,680 bytes; 86 resident section pages contain multiple proved extents. The original audit figures above remain pinned to their original image. See [[Memory-Lifetime-and-Reduction-Plan]] for the storage private-callback audit and the unmerged #131 recovery/churn result. The current initial availability gap remains 572 KiB; #131 is not counted as landed.
