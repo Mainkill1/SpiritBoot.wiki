@@ -1,0 +1,113 @@
+# Kernel overhaul: smaller fixed-platform services and their performance gates
+
+A kernel overhaul can address memory and work that isolated hot-function changes leave intact. The evidence supports **focused subsystem replacements**, not an unbounded rewrite or a promise that every service can become tiny. The objective remains ordinary 64 compatibility with at least the retained reference's usable title capacity and no noticeable performance tradeoff.
+
+## What has already been inspected and changed
+
+The investigation includes the reconstructed memory manager, page ownership, pool geometry/lifetimes, cache/write-back, retained storage callbacks, worker ownership, linked code families, public ABI, and selected real-title host/guest paths. The wiki now has a complete owned emitted-extent ledger and complete physical ownership for its measured allocation checkpoint.
+
+Implemented work has primarily removed unnecessary boot/runtime lifetimes and repeated operations: decompression scratch, obsolete boot structures, dense pin-batch scratch, duplicate allocation metadata, eager bounce backing, terminated stacks and cache/allocator churn. Selected lower-level throughput and pin/alias paths were tested. INIT placement, LTO, section collection and export rooting already exist.
+
+**We have not yet replaced the general retained storage/device framework with a minimal fixed-Xbox service, nor produced a comprehensive per-subsystem frame-critical profile across every game.** A function inventory is not an exhaustive runtime profile; an export wrapper is not the complete implementation cost. The missing architectural work should be stated directly rather than described as already finished.
+
+## Evidence for structural work
+
+The exact plain-main .text compiler-extent union is 316,892 bytes, with 12,040 additional .text bytes outside that attribution. The largest attributable families include:
+
+| Owned family | .text extent-union bytes | Why it matters |
+| --- | ---: | --- |
+| Xbox-specific kernel/runtime |47,014|Memory, loader, cache and compatibility implementation; inspect per-service ownership |
+| VFAT filesystem |44,444|FATX operations plus retained generic dispatch/query and supporting paths |
+| Dispatcher/kernel core |34,777|Scheduling, waits, interrupts and lifecycle; correctness-critical shared roots |
+| I/O manager |32,547|Dispatch, naming, IRPs, completion and cancellation used by multiple services |
+| IDE storage |31,568|PnP/channel/request runtime and callbacks |
+| Object manager |21,563|Handles, namespaces, references and lifetime |
+| Storage class |15,359|Generic class requests, sense/error handling and completions |
+| Executive |12,784|Queues, workers, allocation and initialization support |
+| HAL |11,200|Hardware contracts, interrupt/timer/device support |
+| XDVDFS |6,895|Disc filesystem contracts |
+| Partition manager |4,590|Device/partition layer and management |
+
+These labels are disjoint attribution using historical owned source matches. There are also unresolved/ambiguous extents and other families; this abbreviated table is not the entire union. No listed family is wholly removable. The full reconciled table and root sizes are in [[Memory-Reduction-Targets]].
+
+Storage and filesystem families VFAT+IDE+class+XDVDFS+partition total 102,856 bytes. I/O adds shared work, not an exclusively removable storage subtotal. A 10,516-byte filesystem dispatch body or 5,081-byte PnP dispatch body is a lead for specialization; exact page recovery still depends on its exclusive closure and neighbors.
+
+## Workstream A: boot discovery versus resident storage
+
+The fixed Xbox topology does not necessarily need all general enumeration/construction logic after the runtime stacks exist. The first bounded target is [#142](https://github.com/Mainkill1/SpiritBoot/issues/142): trace the actual retained PnP route, specialize or retire the proven boot-only arm, and count its rebuilt exclusive closure.
+
+| Lifetime | Candidate responsibility | Required resident behavior |
+| --- | --- | --- |
+| Initial boot | Discover fixed devices, assign resources, construct stacks and callbacks | Publish valid final runtime objects before releasing boot state |
+| Runtime ordinary I/O | Reads/writes and request completion | Exact bytes, statuses, ordering, cancellation and synchronization |
+| Runtime exceptional I/O | Media changes, retries, short transfers and device errors | Preserve recovery; do not convert HDD metadata errors to false disc failures |
+| Reset/shutdown | Drain requests, preserve required memory and reconstruct devices | No callback into discarded code, no persisted buffer destruction |
+
+Before retiring code, audit public/private dispatch copies, channel interfaces, timers/DPCs, queued workers, completion pointers and returning frames. A boot seal on one public table does not revoke all consumers. Prefer one independently measurable layer at a time; do not replace ATA, class, partition and filesystem semantics in one PR.
+
+A successful first slice must show actual resident pages returned, not merely a renamed dispatch function. Only then consider whether the general layer itself can be replaced by a smaller fixed-platform runtime preserving the existing public I/O interface.
+
+## Workstream B: allocator state and actual page populations
+
+Pool backing reuse is the immediate bounded candidate. A broader allocator redesign should optimize real mixed lifetimes and physical packing, not nominal request capacities. Existing broad finer-class experiments modeled 117–125 pages instead of 86 and were not an improvement.
+
+Private structure changes should be ranked by whether they cross a useful objects-per-page threshold. Large objects may need safe remainder reuse to save a physical page. Metadata redesign must preserve interior query/free, alignment, ordinary/reserved domains, rollback and failure behavior. Measure warm paths, refills and pressured fallback separately.
+
+The PFN links+pin state+pool metadata own 27 pages /108 KiB in main. Dense scratch is already gone. Compact state remains a valid architectural vector, but the tested five-byte encoding worsened pin/unpin cost approximately 23–48%; it is not acceptable on byte count alone. Do not create dynamic metadata allocation under the PFN lock to avoid a static table.
+
+## Workstream C: fewer resident execution contexts
+
+The measured public stack difference motivates worker-lifetime work, not a global stack-minimum reduction. [#143](https://github.com/Mainkill1/SpiritBoot/issues/143) should first determine whether one retained execution context can safely disappear.
+
+Inspect actual queue producers/consumers, blocking relationships, direct reaper submissions, APC/DPC/IRQL constraints and reset/shutdown. The single guest CPU does not make independent blocking contexts unnecessary. Dynamic escalation and the balance manager already disabled on Xbox are not new savings.
+
+One eliminated 12 KiB stack, associated thread/object state and any now-exclusive support code should be charged in their actual physical owners. Do not count the idle stack again outside image/BSS.
+
+## Workstream D: filesystem service specialization
+
+[#141](https://github.com/Mainkill1/SpiritBoot/issues/141) begins with the retained dispatch/query closure. Keep FATX create/open, fragmented chains, allocation versus EOF, overwrite/reextend, directory growth, rename, truncate, save/reopen and error propagation explicit.
+
+Previous save and false-disc failures show why shrinking a filesystem by removing unusual paths is risky. Only an owned-source consumer/lifetime proof can establish an unused arm. An independently authored public operation fixture must cover the changed contract, including short/permanent I/O failure. General FAT 12 handling already pruned cannot be presented as new recovery.
+
+Removing an unnecessary mapping/request can lower downstream emulator work as well as guest instructions. Measure calls avoided, mapping changes, bytes copied and actual I/O; then use release title validation for the affected path. A faster API body alone does not establish faster loading or frames.
+
+## Workstream E: readonly placement and ROM-backed cold code
+
+ROM execution can recover backing without deleting the service, and a container up to 1 MiB is allowed. [[Memory-ROM-and-Cold-Code]] and [[Memory-Comparison-and-Removal-Guide]] preserve the current implementation and known failures.
+
+Not everything can execute or live directly in ROM: mutable state, self-modified bodies, patched data, fault/reset consumers and relocation-dependent structures need explicit handling. A split retaining hot pages in RAM and placing proven cold closures in ROM is a separate measured candidate; shared-page placement and access patterns decide real savings.
+
+The narrow warm TCG test does not simulate physical flash latency, larger working sets or instruction-boundary costs. The historical PGR 2 bugcheck remains a separate gate. No evidence establishes that broad direct-ROM execution explains Complex's small resident kernel.
+
+## Performance investigation for an overhaul
+
+For each subsystem, record the whole lifetime and work it causes:
+
+1. Guest operation and caller: steady state, boot, level load, save or reset.
+2. Guest execution versus waiting: call frequency, CPU work and blocking intervals.
+3. Downstream emulator work: mappings/TLB invalidations, dirty tracking, device requests and synchronization.
+4. Memory cost: image pages, object backing, metadata, stack and temporary peak.
+5. Useful progress: correct completion, bytes/requests processed, guest flips and frame-time tails.
+
+Avoid summing parallel CPU/GPU/APU times into a frame budget. A pool path occupying 0.011499% of one observed Conker menu window is not an FPS target for that scene; it can still be a memory-lifetime target or important during another phase.
+
+Compile/runtime-gated discovery instrumentation may establish the mechanism. Ordinary release binaries determine performance claims. Do not instrument every tiny function synchronously, log per call in hot paths, or add permanent allocation-heavy profiling to the release kernel.
+
+## PR delivery and acceptance
+
+| Slice | Product change | Focused proof before broad testing |
+| --- | --- | --- |
+| Pool reuse | Finish existing#135 | Live-content replay, domains and public allocation contract; release title tails |
+| PnP lifetime | One proven boot-only retained route | All surviving callback roots, reset/errors and rebuilt page difference |
+| Worker ownership | At most one unnecessary context | No self-wait/deadlock, queue completion and measured stack depth |
+| Filesystem closure | One dispatch/query responsibility | Full affected public contract, persistent save/reopen and short/failure I/O |
+| PFN representation | One separately attributed compact-state design | Alias/overflow/rollback and operation cost before native campaigns |
+| ROM/hot-cold split | One placement cluster | Mutable/fault/reset exclusions, access cost and title compatibility |
+
+Qualification should scale with the changed contract. Do not require another universe-sized campaign for a harmless placement annotation, but do not infer runtime safety from CI when callbacks or blocking ownership change. Keep source changes, reusable fixtures and private discovery evidence distinct. Evidence does not enter product main.
+
+Completion means fewer uniquely owned physical pages, preserved title allocation capacity and functionality, and no meaningful lost useful progress or significant frame-time-tail increase. Saving source lines, compressed bytes or sampled CPU in an inactive path is not completion.
+
+## Decision
+
+**Yes: investigate a lower-level kernel overhaul. Start with a fixed-platform boot/runtime storage split and worker ownership, while completing the already measured pool saving.** The entire kernel does not need replacement at once. Actual game minimum-free capacity and contiguous pressure should determine how urgently the remaining approximately 1% installed-RAM gap must be addressed, and which physical owner matters most.

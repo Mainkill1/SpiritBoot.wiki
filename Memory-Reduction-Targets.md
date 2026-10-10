@@ -19,7 +19,7 @@ The objective is equal or greater usable title allocation capacity than the refe
 
 Product main verified on 2026-10-10: `f60f8de605cbbdce2f22e4bc3489e1c1487dcb59`. Its retained artifact/census binds reconstructed source tree `6e7666c73c916a235d29ec793dc9ee0920df299b` to flash SHA256 `75bee35302ea9b004f1e6fc1ea9d1e5857985c96489635c56b7461a46849ca73`. The optional integration tree is `ee941fca1df6216d3e4080623b067f90d7c1d409`.
 
-The separate ROM-only capture recovers **88 pages / 352 KiB**, leaving 244 unavailable pages / 976 KiB. Pool-only recovers **16 pages / 64 KiB**, leaving 316 pages / 1,264 KiB. The directly measured combined capture leaves 228 pages / 912 KiB. These are separate measured builds/checkpoints, not assumed arithmetic across unrelated histories. [#118](https://github.com/Mainkill1/SpiritBoot/pull/118) and [#135](https://github.com/Mainkill1/SpiritBoot/pull/135) remain draft and open as checked on 2026-10-10; this inventory does not waive their qualification limits.
+The separate ROM-only capture recovers **88 pages / 352 KiB**, leaving 244 unavailable pages / 976 KiB. Pool-only recovers **16 pages / 64 KiB**, leaving 316 pages / 1,264 KiB. The directly measured combined capture leaves 228 pages / 912 KiB. These are separate measured builds/checkpoints, not assumed arithmetic across unrelated histories. The earlier inventory check found both candidates draft and open. A later 2026-10-10 check confirms [#135](https://github.com/Mainkill1/SpiritBoot/pull/135) is now **Ready for validation, open and unmerged** at `2ca9a3aa73e3b3284f9db4ad9f8cdb2ca0aeab8d`. This status change does not waive its qualification limits or change the retained historical ROM/pool measurements. See [[Memory-Pool-Reuse-Cost-and-Attribution]] for the new repair and actual costs.
 
 The initial main gap is **572 KiB**; the post-activity gap is **696 KiB**. The extra 124 KiB appears at a different workload-history checkpoint. Reclaiming backing after activity is useful, but does not establish the same cold-boot saving. Unavailable RAM includes title and hardware owners. It is not pure firmware overhead and cannot be directly compared to a 512 KiB firmware-only budget.
 
@@ -222,3 +222,7 @@ Success requires a normal 64 MiB release with firmware-owned overhead and usable
 ## Three BIOS comparison guide
 
 [[Memory-Comparison-and-Removal-Guide]] reconciles the initial and post-activity gaps, distinguishes image from runtime backing, and lists the owner/lifetime proof needed for each saving. [[Memory-Three-BIOS-Public-API-Comparison]] places all 366 reference ordinals in one table, keeping inferred reference walks separate from exact owned compiler extents.
+
+## Physical removal decisions and architectural work
+
+Use [[Memory-Reduction-Workbook]] for each owner's retirement/capacity requirements and the distinction between a 1% installed-RAM gap and actual title headroom. Use [[Kernel-Overhaul-Size-and-Performance]] for the fixed-platform storage, filesystem, worker and metadata overhaul beyond already-completed bounded reductions.

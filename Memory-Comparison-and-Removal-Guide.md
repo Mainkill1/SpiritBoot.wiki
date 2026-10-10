@@ -184,3 +184,7 @@ Retail's remaining launch rejection, its final free-page census, and the referen
 - [[SpiritBoot-Main-Emitted-Extent-Ledger]] — every exact owned compiler extent.
 - [[SpiritBoot-Main-Physical-Ownership]] — every unavailable physical interval.
 - [[SpiritBoot-Latest-Candidate-Extent-Ledger]] — optional integration kept separate from measured main.
+
+## Implementation workbook and lower-level overhaul
+
+[[Memory-Reduction-Workbook]] adds an owner-by-owner challenge ledger, exact installed-RAM percentages, actual-game pressure questions and a decision format for each removal. [[Kernel-Overhaul-Size-and-Performance]] separates completed lifetime/pinch-point changes from the larger retained storage, filesystem, worker and allocator overhaul still to be implemented. [[Memory-Pool-Reuse-Cost-and-Attribution]] records the current pool candidate, including unfavorable native costs rather than treating fewer instructions as a measured speed gain.

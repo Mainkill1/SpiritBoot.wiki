@@ -66,3 +66,9 @@ Public documentation contains source references and behavioral conclusions. Prop
 - [[Memory-Reduction-Targets]]
 - [[Memory-Comparison-and-Removal-Guide]]
 - [[Memory-Three-BIOS-Public-API-Comparison]]
+
+## Memory removal workbook and kernel overhaul
+
+- [[Memory-Reduction-Workbook]] — physical-owner challenge ledger, game headroom, allocation pressure and removal decisions.
+- [[Memory-Pool-Reuse-Cost-and-Attribution]] — current 64 KiB candidate saving, eight-run allocator costs and Conker attribution limits.
+- [[Kernel-Overhaul-Size-and-Performance]] — lower-level subsystem specialization, runtime roots, performance work and focused PR delivery.
