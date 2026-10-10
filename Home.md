@@ -12,7 +12,12 @@ This wiki documents **every public kernel export** and the internal cache/filesy
 | [[Cache-and-Pinning]] | Maps, BCB ownership/reuse, cache-block limits, exceptions, paging completion, write-back and teardown |
 | [[FATX-and-Save-Contracts]] | Directory markers, cache/cluster crossings, allocation versus EOF, overwrite/reextend, persistent saves and false disc/disk-full errors |
 | [[Resident-Memory-Comparison]] | Detailed RAM layouts, ROM execution evidence, lifecycle differences and measured reductions |
-| [[Memory-Function-and-Table-Ledger]] | Every measured owned compiler extent and 32 table-size proofs, with retention and uncertainty |
+| [[Memory-Function-and-Table-Ledger]] | Every measured owned compiler extent and 34 initial table/global proofs, with retention and uncertainty |
+| [[Memory-Resident-Page-Atlas]] | All 102 resident image pages with captured physical backing; 48 exact global/table and four structure sizes |
+| [[Memory-Runtime-Physical-Owners]] | Current main: every unavailable physical page, live/empty pool classes and statistic overlap |
+| [[Memory-Reference-Deep-Census]] | Reference physical layout, shared entry ranges and exact unknown byte ledger |
+| [[Memory-Reference-Content-and-ROM]] | Remaining-byte evidence, bounded table windows and changing ROM mapping epochs |
+| [[Memory-ROM-and-Cold-Code]] | Owned ROM contracts, patching/reset consumers and assembly specialization lead |
 | [[Memory-Reference-Census]] | All 330 public size comparisons, 1,361 anonymous/public entry measurements and unclassified ranges |
 | [[Boot-Memory-and-Lifecycle]] | 64/128 MiB layouts, checked aliases, relocation accounting, pin/DMA ordering and reset boundaries |
 | [[Clean-Room-and-Validation]] | Source baseline, clean-room boundary, observed Complex behavior, ABI caveats and qualification matrix |

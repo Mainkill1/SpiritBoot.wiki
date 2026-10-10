@@ -188,3 +188,7 @@ No exact private table size or universal never-called proof emerged. This is a c
 - [[Memory-Reference-Census]]: all 330 public-entry comparisons.
 
 Numeric counts and disjoint totals were checked against retained original CSV/JSON metadata. Private reference captures and instructions remain segregated. No new title compatibility or firmware performance claim is made.
+
+## Second bounded pass
+
+[[Memory-Reference-Content-and-ROM]] resolves the formerly untyped 13 bytes in the export envelope as exact format-defined metadata, leaving 56,153 semantically unknown retained bytes. It adds an exclusive evidence partition for the same 246 range rows, bounded table-access windows, all 460 non-content gap bytes, and a recheck of execution against both captured ROM mapping epochs. The original counts above preserve their earlier measurement identity; new pattern evidence is not a certified code/data/object split.

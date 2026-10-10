@@ -79,3 +79,13 @@ An uncompressed readonly executable region can potentially execute from mapped R
 6. Revisit ROM placement as a separate compatibility-qualified experiment.
 
 Each change gets its own PR and matched outputs, actual page recovery and complete cost measurements. No paper byte sum substitutes for recovered physical pages, and memory recovery alone does not prove a game speed gain.
+
+## Deeper research extension
+
+The new [[Memory-Runtime-Physical-Owners]] accounts all 332 unavailable pages at the current main's completed frozen allocation-test checkpoint, including 31 wholly empty bucket pages / 124 KiB. Public pool/cache totals overlap raw physical ownership as documented there. The [[Memory-Resident-Page-Atlas]] gives all 102 image pages, current physical mappings, and 48 exact global/table sizes plus four structure types.
+
+The [[Memory-ROM-and-Cold-Code]] audit identifies the actual runtime prefetch patch, reset shadow staging and export/callback address contracts. It also finds 192 extra interrupt stubs / 1,344 bytes beyond the emitted 64-entry IDT. Their arithmetic consumers need a vector-domain proof before deletion; crossing a linker page boundary could recover 4 KiB, but no recovery is claimed yet.
+
+The new [[Memory-Reference-Content-and-ROM]] resolves 13 more bytes of exact export metadata, leaving 56,153 retained bytes semantically unknown. Pattern/reference evidence is listed for all 246 prior unknown ranges without pretending to have the original function/structure boundaries. Its two captured ROM maps differ; neither endpoint's known lower aliases appears in the bounded execution traces. Per-event fetch identity and transient mapping history remain missing.
+
+Function code extents, per-call stack exposure and dynamic objects are different memory quantities. The current ledger measures emitted code and object bodies; it does not claim compiler stack-frame bounds or worst nested/interrupt stack depth for every function. Dynamic pool capacity is not automatically the exact requested payload. These remaining measurements should be targeted where a proposed reduction depends on them.

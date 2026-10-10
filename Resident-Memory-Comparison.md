@@ -206,3 +206,7 @@ The comparison is tracked on [issue #106](https://github.com/Mainkill1/SpiritBoo
 ## Fresh ledger and next-lifetime audit
 
 The function/table ledger was refreshed against merged main, including fresh table proofs and current-address export/callback graph data. Its disjoint section total is 495,680 bytes; 86 resident section pages contain multiple proved extents. The original audit figures above remain pinned to their original image. See [[Memory-Lifetime-and-Reduction-Plan]] for the storage private-callback audit and the unmerged #131 recovery/churn result. The current initial availability gap remains 572 KiB; #131 is not counted as landed.
+
+## Current deeper breakdown
+
+See [[Memory-Resident-Page-Atlas]] for every main image page and additional exact object sizes, [[Memory-Runtime-Physical-Owners]] for the fresh current-main physical census, [[Memory-ROM-and-Cold-Code]] for owned placement/consumer contracts, and [[Memory-Reference-Content-and-ROM]] for the second bounded reference pass. These pages retain exact build/checkpoint identities and explicit unknown ranges. They do not merge older availability totals or prototype results into current main.

@@ -1513,3 +1513,7 @@ The 20,200-byte boot persistence descriptor table is already INIT. The 12,288-by
 The initial root-absence estimate (218 symbol records / 1,932 inferred bytes) included assembly labels/data and is retained only as historical research. It is not a current exact removable-code total. No large dead-code deletion is established.
 
 The storage seal removes seven public PnP/AddDevice routes, but persistent class dispatch/init copies, channel interfaces, IDE timers, DPCs, retry and I/O completion callbacks remain. Ten explicitly retained storage roots total 17,887 gross compiler input-section extent bytes in this merged tree (potentially including padding). That gross subtotal is not a reclaimable-page estimate. The full lifetime audit is summarized in [[Memory-Lifetime-and-Reduction-Plan]].
+
+## Additional exact object and page proofs
+
+[[Memory-Resident-Page-Atlas]] extends this same build with fourteen more exact global sizes, giving 48 global/table proofs plus four runtime structure-body proofs. It shows every resident image page and matched live physical address. [[Memory-Runtime-Physical-Owners]] accounts current main's complete unavailable physical backing separately from the static image. The additional structure sizes are not new allocations, and the page ledger does not assert every linked function is exercised or removable.
