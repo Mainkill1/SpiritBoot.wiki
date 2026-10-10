@@ -24,6 +24,11 @@ This wiki documents **every public kernel export** and the internal cache/filesy
 
 Use the export index to look up an ordinal from a missing-export bugcheck or an imported kernel thunk. Then follow its individual entry and any internal-contract links. The detailed pages include current backend symbols, declaration fragments where verified, behavior, ownership, waits, errors and implementation limits.
 
+## BIOS size and layout references
+
+- [[Complex-BIOS-Size-and-Layout]] — supplied ROM container, complete measured reference image, inferred functions, table/data footprints, ROM execution and unresolved runtime owners.
+- [[SpiritBoot-BIOS-Size-and-Layout]] — audited main ROM/image, every physical owner, all 59 proved global bodies, function footprints and reclamation contracts.
+
 ## Source version
 
 The original detailed reference baseline is [SpiritBoot main `271495969fecc933ef3c3ff4ad0892f5e99bca2d`](https://github.com/Mainkill1/SpiritBoot/tree/271495969fecc933ef3c3ff4ad0892f5e99bca2d), built from [Roswell `1569e2e89fb47cc72b9c704a8884f98200432bd4`](https://github.com/mborgerson/roswell/tree/1569e2e89fb47cc72b9c704a8884f98200432bd4) plus the [ordered patches](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/sources/firmware-lock.json). Added `ntoskrnl/xb/*` files are linked through SpiritBoot's patches because they do not exist in the unmodified Roswell tree. Reconstructed line numbers describe that source version, not the base blob.

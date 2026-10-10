@@ -96,7 +96,7 @@ This groups disjoint named bytes by a unique compiled definition candidate or th
 
 ## Every resident section page
 
-Owner amounts are intersections of proved extents with this page, not a claim that each owner occupies a separate page. `Unknown` is content with unresolved object boundaries. `Padding` is backing beyond the section content. Removing only one owner from a shared page normally recovers zero complete pages. The header page precedes these rows at VA `0x84000000` and is charged separately as 4,096 bytes.
+Owner amounts are intersections of proved extents with this page, not a claim that each owner occupies a separate page. `Unknown` is content with unresolved object boundaries. `Padding` is backing beyond the section content. Removing only one owner from a shared page normally recovers zero complete pages. The header page precedes these rows at VA `0x84000000`, captured PA `0x03400000`, and is charged separately as 4,096 bytes.
 
 | Page VA | Captured PA | Section | Proved owner intersections (bytes) | Unknown | Padding |
 | --- | --- | --- | --- | ---: | ---: |

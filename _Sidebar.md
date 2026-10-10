@@ -12,6 +12,11 @@
 - [[Boot-Memory-and-Lifecycle]]
 - [[Clean-Room-and-Validation]]
 
+### BIOS sizes and layouts
+
+- [[Complex-BIOS-Size-and-Layout]]
+- [[SpiritBoot-BIOS-Size-and-Layout]]
+
 ### Resident memory research
 
 - [[Resident-Memory-Comparison]]

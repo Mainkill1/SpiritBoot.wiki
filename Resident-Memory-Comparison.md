@@ -1,5 +1,7 @@
 # SpiritBoot and Complex: resident memory investigation
 
+Separate complete layout references: [[Complex-BIOS-Size-and-Layout]] and [[SpiritBoot-BIOS-Size-and-Layout]].
+
 ## What is established
 
 The original audited default 64 MB SpiritBoot image retains **408 KiB of kernel backing**, compared with **180 KiB** for the supplied Complex reference. The image difference is **228 KiB**. The original matched public allocation checkpoint reports **656 KiB less available memory** with SpiritBoot. Those are different quantities: the second includes other allocations and the probe itself.
