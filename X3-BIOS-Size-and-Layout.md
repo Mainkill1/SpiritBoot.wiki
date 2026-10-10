@@ -104,10 +104,16 @@ All 115 pages intersecting INIT remain mapped in this capture. **Mapped does not
 
 ## Qualification boundaries
 
-The compiled optional device passes actual qtest I/O checks: default-machine behavior, identification, write protection, adjacent port, split word/dword accesses and completed reset. The local production candidate also completes the unchanged guest without debugger intervention. Native Windows production I/O, cold firmware boot and warm reset have also passed. Representative title qualification remains recorded on PR #351 as it finishes. GitHub CI dispatch currently rejects the build because Actions is disabled; local checks do not establish an all-platform CI pass. The reference is not a claim of full X3 flash-device support or game performance improvement.
+The compiled optional device passes actual qtest I/O checks: default-machine behavior, identification, write protection, adjacent port, split word/dword accesses and completed reset. The local production candidate also completes the unchanged guest without debugger intervention. Native Windows production I/O, cold firmware boot and warm reset have also passed. Native utility rendering and menu navigation are verified. The operator identifies this image as loading its own BIOS loader/tool; direct retail-title boot is unqualified. Two Conker attempts remained in the utility and are not game PASS results. GitHub CI dispatch currently rejects the build because Actions is disabled; local checks do not establish an all-platform CI pass. The reference is not a claim of full X3 flash-device support or game performance improvement.
 
 ## References
 
 - [Original X3 release notes](https://xbins.org/nfo.php?file=xboxnfo1283.nfo): hardware revision selection and default-settings warning.
 - [Pinned public interoperability constants](https://github.com/Team-Resurgent/PrometheOS-Firmware/blob/fff36b28dddf188974bba49409c66799ebe022d0/PrometheOSXbe/PrometheOSXbe/globalDefines.h): register addresses; implementation not copied.
 - [[Resident-Memory-Comparison]], [[Complex-BIOS-Size-and-Layout]], [[SpiritBoot-BIOS-Size-and-Layout]]: retained comparison context.
+
+### Utility launch and input distinction
+
+With a keyboard controller connected, the observed firmware preference `Autostart X3 Config Live` is initially enabled. It was toggled to Disabled through the visible firmware UI during diagnosis, but retail Conker still did not reach its menu. The public allocation guest continues to complete with the configured fixture and reports the same 1,968 KiB unavailable checkpoint. Do not infer a memory-capacity failure or game compatibility from those utility screenshots.
+
+The first diagnostic window selector could match SDL's hidden offscreen helper. Corrected selection requires the visible window with an xemu title; firmware navigation then visibly works. These input/harness corrections change no BIOS instructions or official authored benchmark procedure.
