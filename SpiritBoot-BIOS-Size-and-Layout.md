@@ -244,7 +244,9 @@ Detailed address, mutation and reset proofs: [[Memory-ROM-and-Cold-Code]].
 
 Merged main already removes the extra decompressed kernel buffer, checked obsolete boot workspace, dense pin-batch scratch, private Xbox error-ring backing, dead-stack retention and eager hardware-SG DMA bounce backing. Their former addresses may now be used by other owners and cannot be counted as still-reserved memory.
 
-The next bounded work includes burst-aware idle pool reclamation ([draft #131](https://github.com/Mainkill1/SpiritBoot/pull/131)) and interrupt admission correctness ([draft #133](https://github.com/Mainkill1/SpiritBoot/pull/133)). These are separate changes; neither is included in the audited main image/owner totals. Smaller driver service boundaries and worker/cache lifetimes remain independent investigations. No FPS gain follows from a byte count alone.
+Burst-aware idle pool reclamation ([PR #131](https://github.com/Mainkill1/SpiritBoot/pull/131)) is Ready while its integration validation proceeds. Its standalone native allocation guest returned 25 pool pages / 100 KiB after a 20-second idle observation, with the same 27 occupied bucket pages retained. That is post-activity recovery, not a new cold-start census or FPS improvement.
+
+Interrupt admission correctness ([PR #133](https://github.com/Mainkill1/SpiritBoot/pull/133)) merged on October 10, 2026 as `f60f8de605cbbdce2f22e4bc3489e1c1487dcb59`, after focused host tests, storage/APC checks at 64 and 128 MiB and native PGR2/Conker compatibility controls. It adds no claimed memory saving. Neither change is included in the explicitly pinned `d4350b60` image/owner totals above. Smaller driver service boundaries and worker/cache lifetimes remain independent investigations. No FPS gain follows from a byte count alone.
 
 [[Memory-Lifetime-and-Reduction-Plan]] tracks candidates, already-completed work, expected byte/page scope and validation requirements.
 
