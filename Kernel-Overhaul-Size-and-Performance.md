@@ -144,4 +144,19 @@ The next implementation gate is a caller/lifetime proof and focused public-opera
 
 ### Qualification status
 
-PR152's eight Windows PGR2 ABBA/BAAB runs completed with all boundaries visually checked: guest cadence+0.03%, process CPU+0.22%, p95+0.01%, p99−3.81%. Those observations show essentially unchanged capped cadence, not an FPS gain. Windows Conker qualification is progressing. The Deck's original corrupted-texture run remains excluded under issue154; subsequent normal retained-state diagnostics do not erase it or identify its cause. PR152 remains unmerged.
+PR152's eight Windows PGR2 ABBA/BAAB runs completed with all boundaries visually checked: guest cadence+0.03%, process CPU+0.22%, p95+0.01%, p99−3.81%. The eight Windows Conker runs have also completed with normal exits and16 reviewed menu images: guest cadence+0.018%, process CPU−0.028%, p95+0.239%, p99−0.256%. Both show essentially unchanged capped cadence, not an FPS gain. The Deck's original corrupted-texture run remains excluded under issue154; subsequent normal retained-state diagnostics do not erase it or identify its cause. PR152 remains unmerged.
+
+### Actual title memory headroom at retained checkpoints
+
+Read-only analysis of the existing paused physical RAM captures resolves virtual globals through each captured CR3 and the matching exact image. The allocator's free-page flags agree with its public available-page counter. The kernel-preferred and title-class free lists are disjoint and collectively cover all free pages; the generic-availability counter agrees with the count after excluding pin-only low pages. The PGR2 lists also have verified backward links.
+
+| Normal captured scene | BIOS | Available physical RAM | Generally allocatable RAM | Busy physical pages | Public stack pages |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Conker animated bar menu |PR152 release64|2,208pages /8.625MiB|2,196pages /8.578125MiB|14,176|43|
+| PGR2 red car parked at0MPH |Plain-main release64|1,388pages /5.421875MiB|1,376pages /5.375MiB|14,996|84|
+
+Each capture includes12 free pin-only low pages. Neither has free pages remaining in the kernel-preferred class; generic allocations can spill into the title class under the existing policy. That is not itself corruption or exhaustion.
+
+These are two single post-window checkpoints with different titles and BIOS revisions, not a matched memory-saving comparison, low-water record or loading/gameplay peak. Busy pages include title allocations, hardware reservations and firmware. Public stack pages include title-created contexts; their difference cannot be assigned to removable firmware workers. Free-page totals do not establish contiguous allocation capacity. No Complex title checkpoint was recorded in this pair.
+
+The measurements establish that the tested scenes run with several MiB of headroom. They do not prove that the remaining approximately0.7MiB reference footprint gap is harmless through every loading/save/gameplay transition. Size work should now prioritize usable capacity and peak pressure alongside actual resident ownership, rather than assume that1% of installed RAM means1% of remaining title headroom.
