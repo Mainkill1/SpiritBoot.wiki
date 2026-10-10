@@ -62,6 +62,20 @@ Each row holds 32 objects concurrently, obtains the first object's usable capaci
 
 A 512-byte request reports 536 usable bytes and a 1,024-byte request reports 1,048. These results support investigating finer packing in SpiritBoot. They do not justify copying a proprietary allocator or assuming a particular header layout. Measure physical backing for mixed allocation sizes and lifetimes before choosing classes.
 
+The Windows cold boot reproduces the local final checkpoint: 15,892 available physical pages, six committed pool pages, 19 stack pages, 16 cache pages and one thread. It completes the same guest again after reset. The compiled Windows binary is `0.8.136-0-g050174b03ff6`, based only on clean xemu main plus draft PR #351.
+
+The same sequential batch procedure also records newly committed pool backing. These are **additional pages relative to each batch's before checkpoint**, with prior batches already executed; they are not fresh-slab packing formulas or firmware-only totals.
+
+| Request bytes, 32 simultaneous objects | SpiritBoot main additional pages | X3 additional pages |
+| ---: | ---: | ---: |
+| 256 | 4 | 0 |
+| 512 | 8 | 1 |
+| 1,024 | 15 | 7 |
+| 2,048 | 32 | 28 |
+| 2,384 | 32 | 28 |
+
+X3's zero additional pages for 256-byte objects means existing backing could serve this batch; it does not mean the objects occupy no physical memory. The measured backing deltas support a packing/lifetime investigation without assuming the private allocator's design.
+
 After the complete allocation/thread procedure, X3 returns to 19 stack pages and five or six pool pages. Temporary eight-thread waves obtain and release their backing. This is stronger lifetime evidence than comparing nominal allocation capacities alone.
 
 ## Kernel section mappings
@@ -90,7 +104,7 @@ All 115 pages intersecting INIT remain mapped in this capture. **Mapped does not
 
 ## Qualification boundaries
 
-The compiled optional device passes actual qtest I/O checks: default-machine behavior, identification, write protection, adjacent port, split word/dword accesses and completed reset. The local production candidate also completes the unchanged guest without debugger intervention. Native Windows, firmware reset and representative title qualification are recorded on PR #351 as they finish. The reference is not a claim of full X3 flash-device support or game performance improvement.
+The compiled optional device passes actual qtest I/O checks: default-machine behavior, identification, write protection, adjacent port, split word/dword accesses and completed reset. The local production candidate also completes the unchanged guest without debugger intervention. Native Windows production I/O, cold firmware boot and warm reset have also passed. Representative title qualification remains recorded on PR #351 as it finishes. GitHub CI dispatch currently rejects the build because Actions is disabled; local checks do not establish an all-platform CI pass. The reference is not a claim of full X3 flash-device support or game performance improvement.
 
 ## References
 
