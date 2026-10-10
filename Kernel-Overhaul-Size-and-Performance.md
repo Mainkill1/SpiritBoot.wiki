@@ -160,3 +160,23 @@ Each capture includes12 free pin-only low pages. Neither has free pages remainin
 These are two single post-window checkpoints with different titles and BIOS revisions, not a matched memory-saving comparison, low-water record or loading/gameplay peak. Busy pages include title allocations, hardware reservations and firmware. Public stack pages include title-created contexts; their difference cannot be assigned to removable firmware workers. Free-page totals do not establish contiguous allocation capacity. No Complex title checkpoint was recorded in this pair.
 
 The measurements establish that the tested scenes run with several MiB of headroom. They do not prove that the remaining approximately0.7MiB reference footprint gap is harmless through every loading/save/gameplay transition. Size work should now prioritize usable capacity and peak pressure alongside actual resident ownership, rather than assume that1% of installed RAM means1% of remaining title headroom.
+
+
+## October 10: startup stalls resolved to actual callers and device context
+
+The existing recordings were sliced without another broad performance campaign. `SubtractLoop` is the linked Xbox `KeStallExecutionProcessor` body in `generic/systimer.S`, not exclusively boot calibration. Conker's samples are predominantly within the first10 seconds. PGR2's samples cluster just after the first authored A; its first-A-to-final-release route attributes2.467% of sampled process periods to this loop. Neither percentage measures waiting or establishes a frame-time improvement.
+
+Two isolated, bounded PGR2 guest-debugger captures then recorded the unchanged ordinary64 BIOS and clean emulator:
+
+| Capture | Direct title1us requests | ATA setup1us requests | Calibrated loop scale |
+| --- | ---: | ---: | ---: |
+|128-call limit|119|9|257|
+|64-call limit, device correlation|55|9|256|
+
+Existing NVNET events were enabled only during the second short capture interval and disabled successfully afterward. They record307 PHY status reads, all `MII_BMSR=0x8`,885 register reads and301 register writes, with no negotiation-start/done event in that interval. Link-up and negotiation-complete bits are absent. This supports offline network polling as the next producer/context investigation; it does not prove that every stall belongs to a specific PHY read or that the BIOS performs an unnecessary hardware wait.
+
+Both sessions complete all unchanged inputs, end at the parked red-car start and exit normally. The boundary starts during the course flyover. Debugger and device-log latency perturbs execution, so these runs are excluded from performance comparisons. No title code or raw state is published. No firmware modification or speedup has been demonstrated.
+
+[Dedicated issue #157](https://github.com/Mainkill1/SpiritBoot/issues/157) requires a finite, independently timed short-stall fixture before a runtime change. A timestamp/deadline experiment must establish its own clock frequency; it cannot reinterpret the existing loop scale as TSC frequency. Required ATA/SMBus/PHY timing, high-IRQL operation, IF state, early boot and unavailable-host fallback remain explicit. Do not enable networking or alter the official PGR2 inputs to make this result disappear.
+
+The ordinal151 reference has been corrected to the actual Xbox assembly route. The prior APIC-source reference described a HAL implementation that this build does not link.

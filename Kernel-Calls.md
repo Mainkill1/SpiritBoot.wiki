@@ -2494,7 +2494,11 @@ KeSetTimerEx(IN OUT PKTIMER Timer,
 
 Busy-waits requested microseconds through calibrated HAL stall path, retaining CPU rather than a scheduler wait. No timeout status or cancellation; avoid treating it as an alertable delay.
 
-Implementation: `hal/halx86/apic/tsc.c` (`KeStallExecutionProcessor`, reconstructed line 155).
+**Linked Xbox implementation:** `hal/halx86/generic/systimer.S`, selected by `hal/halx86/xbox.cmake`. The calibrated runtime multiplies the requested microseconds by the PCR stall-loop scale and executes the subtraction loop. `hal/halx86/apic/tsc.c` is a different HAL implementation and is not the route selected by the inspected Xbox release; its timestamp frequency must not be confused with the Xbox loop-iteration scale.
+
+The calibrated request is a busy stall, not a scheduler wait. Zero returns without the subtraction loop. Timing depends on calibration and execution conditions; neither one debugger interval nor a sampled loop count proves accurate microseconds. Preserve the caller's interrupt/IRQL contract and hardware-sensitive minimum waits. Early/unready calibration, multiplication boundaries and reset behavior require qualification before changing the implementation.
+
+[Issue #157](https://github.com/Mainkill1/SpiritBoot/issues/157) records the current PGR2 short-stall investigation. Two bounded captures establish repeated direct title requests for1 microsecond, alongside ordinary ATA setup requests. Existing NVNET traces in one capture repeatedly report an offline/not-negotiated PHY. These are diagnostic observations, not an FPS gain, natural call-frequency census or permission to remove the waits.
 
 ```c
 VOID
@@ -2502,7 +2506,7 @@ NTAPI
 KeStallExecutionProcessor(ULONG MicroSeconds)
 ```
 
-[Native source](https://github.com/mborgerson/roswell/blob/1569e2e89fb47cc72b9c704a8884f98200432bd4/hal/halx86/apic/tsc.c) and [Spirit kernel changes](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/patches/roswell/0001-clean-room-kernel.patch), [call/lifecycle changes](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/patches/roswell/0002-kernel-call-optimization.patch).
+[Native source](https://github.com/mborgerson/roswell/blob/1569e2e89fb47cc72b9c704a8884f98200432bd4/hal/halx86/generic/systimer.S) and [Spirit kernel changes](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/patches/roswell/0001-clean-room-kernel.patch), [call/lifecycle changes](https://github.com/Mainkill1/SpiritBoot/blob/271495969fecc933ef3c3ff4ad0892f5e99bca2d/patches/roswell/0002-kernel-call-optimization.patch).
 
 ## KeSuspendThread
 
