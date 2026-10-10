@@ -57,11 +57,15 @@ Owned references: `ntoskrnl/io/iomgr/driver.c` boot seal; `ntoskrnl/ex/init.c` d
 | Sealed public PnP targets with private copies | New discard unknown | Retire each copy and prove in-flight requests/returns drained. |
 | Storage I/O, IRQ, timers, retries and completions | Keep | A smaller runtime implementation preserving media/errors/reset contracts. |
 
-## Why immediate pool return is not yet accepted
+## Pool-return policy, repaired churn and remaining qualification
 
-Draft #131 keeps one wholly empty page per class/domain and returns surplus backing. Native main/candidate probes complete all 576 allocation lifetimes with identical public capacities and successful statuses. After the same stress history, pool pages fall from 70 to 45: 100 KiB recovered. Initial pages remain equal. The frozen storage guest passes 189/189.
+The first immediate-release draft of #131 retained one warm empty page per class/domain. The frozen guest completed all 576 allocation lifetimes and recovered 100 KiB, but repeated 128-object bursts were about 21%, 121% and 249% slower for requests of 64, 512 and 1,024 bytes. That policy released useful backing between bursts and was replaced; these are historical failed-policy measurements.
 
-However, isolated guest-clock cost measurements reveal repeated 128-object burst work is about 21%, 121% and 249% slower for requests of 64, 512 and 1,024 bytes respectively. A single-object reuse loop is about 2–4% slower. All checksum/state results agree. This is allocation/free cost, not measured gameplay FPS. Main retains and reuses burst pages; the candidate repeatedly releases and recreates them. The candidate remains draft. A reuse/trim boundary must address that churn before game acceptance. The recovery is not part of merged main.
+Current head `5657c2ab63dfbee6544774b66c87bb7de4587868` preserves current/prior class demand and trims quiet surplus with a bounded resident timer/DPC. Allocation/free performs no clock/timer query, and there is no additional worker stack. The revised component ABBA/BAAB reduces the burst overhead to +2.48%, +3.78% and +5.43%, respectively, with all 336 samples matching outputs/iterations. This is guest allocation cost, not a title FPS result.
+
+The integrated native memory guest reconfirms **86 → 61 mapped pool pages**, including 58 → 33 bucket pages, the same 27 occupied bucket pages and the same 28 non-bucket pages. Thus **25 pages / 100 KiB** are returned after activity; compiled static image backing does not add a page. Earlier public counters reported 70 → 45 pool pages plus 16 ordinary cache pages: do not add these overlapping views together.
+
+The PR is Ready for review, **unmerged/HOLD**. Final ABBA/BAAB completed eight PGR2 Windows and eight Conker Deck processes, with all exits 0 and all start/end scenes manually checked. PGR2 is effectively neutral. Conker average guest cadence changes −0.24%, while p95/p99 increase +8.78%/+9.29%, with worse tails in both orders. Two B runs have p99 around 99–100 ms versus 83–85 ms for all four A runs; two other B runs are normal. BIOS causality is unresolved. Issue #130 retains the results and targeted callback/backend investigation. The recovery is not counted as merged main or a cold-start census.
 
 ## ROM execution and its limits
 
