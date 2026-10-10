@@ -47,6 +47,15 @@ Before retiring code, audit public/private dispatch copies, channel interfaces, 
 
 A successful first slice must show actual resident pages returned, not merely a renamed dispatch function. Only then consider whether the general layer itself can be replaced by a smaller fixed-platform runtime preserving the existing public I/O interface.
 
+### First implemented slice: PCIIDE boot dispatch lifetime
+
+[Draft PR #152](https://github.com/Mainkill1/SpiritBoot/pull/152) implements the narrow callback-family change. The public entry remains resident and rejects post-seal requests, including calls through a saved entry pointer. An admission gate tracks active calls, closes before retirement, and drains the private boot body before INIT donation. A bounded failed drain stops boot instead of donating pages with a live return address. Completion, channel-interface, interrupt and DPC callbacks stay resident; this does not remove runtime storage error recovery.
+
+The unchanged public allocation/lifetime guest completed on ordinary 64 MiB xemu. The owned physical census resolves every unavailable page and confirms **332 → 330 unavailable pages**, with resident kernel image backing **102 → 100 pages (408 → 400 KiB)**. Only resident `.text` loses two pages; pool backing (86 pages), public stacks (37 pages), and every other physical owner remain unchanged. This is **8 KiB of actual recovered RAM**, not merely compressed ROM bytes or an inferred emitted-function size.
+
+The latest reconstructed source is `547c79872006229965ab5e5e414f99a04481f727`; the rebuilt release64 flash matches the observed candidate byte-for-byte. Production-body lifecycle tests and the 113-test host suite pass (three skips). Independent review checked the surviving published callbacks. **Native reset, media-change/error handling, 64/128 save/load and title performance remain qualification gates**; neither a completed whole-kernel redesign nor an FPS gain is claimed.
+
+
 ## Workstream B: allocator state and actual page populations
 
 Pool backing reuse is the immediate bounded candidate. A broader allocator redesign should optimize real mixed lifetimes and physical packing, not nominal request capacities. Existing broad finer-class experiments modeled 117–125 pages instead of 86 and were not an improvement.
