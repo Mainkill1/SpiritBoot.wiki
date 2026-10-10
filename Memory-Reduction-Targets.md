@@ -174,6 +174,21 @@ The historical PGR2 bugcheck in [#120](https://github.com/Mainkill1/SpiritBoot/i
 
 Keep these changes separate. A ROM mapping is not proof that a function executed from ROM. The sampled Complex entries are RAM-backed; post-title ROM execution was unobserved in its retained bounded traces. That does not prove every late/reset path is RAM-only, and it does not establish ROM execution as the reason for Complex's small resident image.
 
+### Live ROM cacheability diagnosis — #139 / PR #151
+
+The new standalone diagnostic at [PR #151](https://github.com/Mainkill1/SpiritBoot/pull/151) reads the running CPU/MSR/page state without changing the BIOS. Eight local TCG fresh starts in ABBA + BAAB order complete with matching results. The tested #118 `c227292` immutable byte-swap leaf maps VA `0x8403DAF0` to physical `0xFF062AF0`, PTE `0xFF062021`. Its live MTRR type is **UC**, selected PAT type **WB**, and combined effective type **UC**. Its exact-byte RAM copy resolves to **WB**. The default MTRR is `0x800`, the WP flash range remains `0xFFF80000–0xFFFFFFFF`, and live PAT is `0x0007010600070106`. This confirms the first-mirror cacheability concern in the tested emulated CPU state; no physical Xbox has been measured.
+
+| Matched diagnostic loop | Mean guest TSC ticks/call | Interpretation |
+| --- | ---: | --- |
+| Main kernel RAM leaf | 20.144 | A different full BIOS tree; same verified leaf bytes |
+| Main identical RAM copy | 20.388 | Within-process RAM control |
+| ROM-profile kernel leaf | 20.035 | No clear warm TCG penalty in this tiny path |
+| ROM-profile identical RAM copy | 20.306 | Within-process RAM control |
+
+These are equal-weight means of four per-run summaries after excluding round zero; each repeated round has 32,768 calls. Round zero is retained and is not a proved cold-cache sample. Empty indirect-call controls cost approximately the same, so subtraction would give unstable near-zero or negative isolated estimates. Guest TSC intervals under TCG are not physical flash latency, exclusive host CPU cycles or title frame times. The RAM instruction control crosses 4 KiB alignment but remains in a single 4 MiB guest PDE; it is not a guest translation-page crossing. Current xemu directly backs readonly ROM reads with host memory, so this architectural UC finding cannot by itself explain the prior PGR2 bugcheck or justify a game-performance claim.
+
+Independent review reproduced two incomplete/contradictory capture acceptance defects, both repaired with failing-then-passing tests at `cddc308`. All eight retained captures pass the stricter analyzer. The eight new checks and full 113-test host suite pass, with three existing skips. The diagnostic changes no release firmware behavior and has no ordinary release overhead. Physical cold/warm flash, working-set eviction and actual ROM-crossing measurements remain unqualified. #139 and #120 remain open. #140 must separately prove upper-mirror/MCPX overlay admission, reset and save-load; this diagnostic neither remaps nor executes that mirror. [Detailed finding and limits](https://github.com/Mainkill1/SpiritBoot/issues/139#issuecomment-6096651724).
+
 ## 7. Implementation order with decisive deliverables
 
 | Order | Work | First decisive result | Stop condition |
