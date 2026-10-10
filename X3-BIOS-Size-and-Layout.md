@@ -117,3 +117,49 @@ The compiled optional device passes actual qtest I/O checks: default-machine beh
 With a keyboard controller connected, the observed firmware preference `Autostart X3 Config Live` is initially enabled. It was toggled to Disabled through the visible firmware UI during diagnosis, but retail Conker still did not reach its menu. The public allocation guest continues to complete with the configured fixture and reports the same 1,968 KiB unavailable checkpoint. Do not infer a memory-capacity failure or game compatibility from those utility screenshots.
 
 The first diagnostic window selector could match SDL's hidden offscreen helper. Corrected selection requires the visible window with an xemu title; firmware navigation then visibly works. These input/harness corrections change no BIOS instructions or official authored benchmark procedure.
+
+
+## HDD dashboard cold-boot and reset clearing observations
+
+The original nxdk fixture in [SpiritBoot draft PR #150](https://github.com/Mainkill1/SpiritBoot/pull/150)
+boots as `\Device\Harddisk0\partition2\xboxdash.xbe` on Linux and native Windows.
+This dedicated diagnostic route does not change authored game benchmarks.
+Original ROM/HDD/EEPROM files remain intact.
+
+Before the first CPU instruction, the host seeded all ordinary 64 MiB RAM
+with unique, nonzero, address-specific words and read back every byte.
+The early checkpoint occurs at `DASH_EARLY_READY`, after nxdk startup but
+before the fixture's framebuffer and marker-buffer allocations.
+
+| Cold-boot page class | Pages | Meaning |
+| --- | ---: | --- |
+| Retained | 6,246 | Entire page still matches its preboot seed. |
+| Zero | 1,450 | All bytes are zero at capture. |
+| Replaced | 8,648 | Changed, without a surviving marker word. |
+| Mixed | 40 | Changed, with a surviving marker word. |
+| Total | 16,384 | Complete 64 MiB capture. |
+
+**24.398 MiB retains its exact preboot markers.** A blanket full-RAM clear
+is not observed on this path. Zero or changed pages do not identify their
+writer; normal boot reuse can replace markers.
+
+Linux and Windows early public statistics agree: 16,384 total pages,
+15,898 available, one pool page, 19 stack pages, 16 cache pages, 19 title-image
+pages and one thread. The 486 unavailable pages (1,944 KiB) include guest and
+hardware allocations. This is not a firmware-only subtotal or the same
+checkpoint as the completed allocation/lifetime probe above.
+
+For warm reset, three **nonpersistent** 64 KiB contiguous allocations receive
+known nonzero words only inside their owned ranges. Their recorded addresses
+were `0x03bd0000`, `0x03be0000`, and `0x03bf0000`. After a completed QMP reset,
+the next early capture precedes new fixture buffers/framebuffer allocation.
+Both hosts agree: 40 of 48 pages are zero, eight replaced, and **none retain
+the original markers**. This establishes loss of these markers on this reset
+route, not a universal clearing or persistence rule.
+
+The separate DVD launcher verifies the optical XBE signature before requesting
+launch. At `ab801d8` its build and four analyzer contracts pass, but the native
+Conker handoff returns to the HDD dashboard. Successful access/request is not
+proof of game entry. Game performance, persistent allocations and 128 MiB
+behavior remain unqualified by this experiment. Raw ROMs, dumps and retail
+assets remain private; the repository holds original source and numeric results.
